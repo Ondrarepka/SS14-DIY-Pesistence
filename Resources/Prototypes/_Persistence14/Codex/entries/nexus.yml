@@ -1,14 +1,14 @@
 - type: codexEntry
   id: Nexus101
   name: Nexus Space
-  content: "At the center of every Threshold is 'Nexus Space'. This is the space where each Threshold spatially overlaps creating a multi-versal Nexus.\nThe Nexus Space is crucial territory for each of the connected universes and so the 'Nexus Coalition Council' was formed by several of the universes to occupy the Nexus Space and prevent multi-versal war."
+  content: "At the center of every Threshold is Nexus Space - the convergence point where this Threshold brushes up against others close enough to reach. No single power controls the convergence outright; the sector that sits at its heart, run out of Eclipse Station, exists because every faction with a stake out here needed somewhere to put their flag, and nobody could agree on whose flag it should be instead."
   order: 0
   category: Nexus
 
 - type: codexEntry
   id: EclipseStation101
-  name: The Nexus Coalition Council
-  content: "Formed from the major nations of the Zenith, Green, Precursor, Marine and Shadow universes, the Nexus Coalition Counci is the governing body which regulates all entry into the Nexus Space. \nThe Coalition has built 'Eclipse Station' to process entry to a key sector within the Nexus Space and has begun sending colonists from the member Universes into the Sector."
+  name: Eclipse Station's Charter
+  content: "Eclipse Station was chartered jointly by the factions operating nearest the convergence, on one condition every signatory actually agreed on: whatever Processing draws up from under the station gets managed by a shared authority, not by whichever faction happens to be loudest that season. The charter calls that authority the Council. Everyone who's served on it has their own theory about what exactly it's managing. None of the theories match."
   order: 1
   category: Nexus
   unlockHint: "Spend a little time aboard Eclipse Station."
@@ -16,15 +16,15 @@
 - type: codexEntry
   id: EclipseStation102
   name: Eclipse Station
-  content: "Eclipse Station was one of the first installations built in the Nexus Space after the resolution of the 'AJAX Crisis'. \nAll five nations provided resources and labor towards the construction and initial staffing of the station. It is a fully functional trade station capable of generating Resonance, though what exactly answers when that Resonance is drawn, and from where, is a question most crews have learned not to ask twice."
+  content: "Eclipse Station is one of the oldest installations anchored in Nexus Space, built up in stages as more factions bought in. It is a fully functional trade station capable of generating Resonance, though what exactly answers when that Resonance is drawn, and from where, is a question most crews have learned not to ask twice."
   order: 2
   category: Nexus
   unlockHint: "Spend some more time aboard Eclipse Station."
 
 - type: codexEntry
   id: EclipseStation103
-  name: The AJAX Crisis
-  content: "The AJAX Crisis was the event that alerted four of the five Nations about the existence of the Nexus Space. During the crisis the 'Void Entities' from the Shadow Universe, renegade Luminals and misguided Syndicate Agents used Resonance to generate the planet AJAX where they staged incursions into the connected universes. \nThe AJAX Crisis was a threat to all life in the connected Thresholds and so a coalition of universes worked together to defeat the Void Entities. This coaltion went on to form the Nexus Coaltiion Council"
+  name: Why the Council Exists
+  content: "Before the charter, Processing was run independently by whichever faction held the lease that quarter. The record of what went wrong during the last independently-run quarter is incomplete by design - the surviving logs were sealed rather than published, and the only item every faction's envoy agreed to put in writing afterward was the new joint-authority clause. Ask a senior Council officer what happened and you'll get a different non-answer depending on which faction trained them."
   order: 3
   category: Nexus
   unlockHint: "Spend a lot of time aboard Eclipse Station."
@@ -32,8 +32,7 @@
 - type: codexEntry
   id: SalvationShard
   name: The Salvation Shard
-  content: "This powerful artifact helps obscure the Luminal Homeworld within the Nexus Space. It must be stored on Eclipse Station to function correctly and if the Salvation Shard is not kept aboard Eclipse Station the Luminal Homeworld will become vulnerable to attack. The orb contains matter and energy from several Thresholds and so it could be used to trigger another AJAX Crisis if it fell into the wrong hands."
+  content: "This artifact is kept aboard Eclipse Station because every attempt to move it off-station has been followed by a spike in Processing's baseline output within the week. The Council has stopped debating whether that's causation or coincidence and simply keeps the Shard where it is. What it's actually made of, or what exactly it's shielding the station from, isn't information the Council has ever chosen to put in writing."
   order: 4
   category: Nexus
   unlockHint: "Examine the Salvation Shard"
-
