@@ -1,0 +1,15 @@
+AdminOnly: false
+Order: -1
+Entries:
+- author: LordRepizz
+  changes:
+  - message: APC and LV power cable range cut from 3 tiles to 1 — wire things more deliberately.
+    type: Tweak
+  id: 1
+  time: '2026-12-31T16:39:02.0000000+00:00'
+- author: LordRepizz
+  changes:
+  - message: Added the Outpost map, a snapshot of the crew's own build, as a future default map.
+    type: Add
+  id: 2
+  time: '2026-12-31T16:39:02.0000000+00:00'
