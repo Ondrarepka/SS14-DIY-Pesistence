@@ -812,7 +812,7 @@ namespace Content.Shared.Preferences
                 {
                     UniverseOrigin = null;
                 }
-                else if (originPrototype.Requirements != null)
+                else if (originPrototype.Requirements != null && configManager.GetCVar(CCVars.GameRoleTimers))
                 {
                     var entManager = collection.Resolve<IEntityManager>();
                     var playTimes = collection.Resolve<ISharedPlaytimeManager>().GetPlayTimes(session);
