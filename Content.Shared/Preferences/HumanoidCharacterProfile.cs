@@ -141,6 +141,8 @@ namespace Content.Shared.Preferences
         public ProtoId<MotivePrototype>? Motive = null;
         [DataField]
         public ProtoId<TurningPointPrototype>? TurningPoint = null;
+        [DataField]
+        public ProtoId<MagicArchetypePrototype>? MagicArchetype = null;
 
         public HumanoidCharacterProfile(
             string name,
@@ -160,7 +162,8 @@ namespace Content.Shared.Preferences
             ProtoId<AlignmentPrototype>? alignment = null,
             ProtoId<UniverseOriginPrototype>? universeOrigin = null,
             ProtoId<MotivePrototype>? motive = null,
-            ProtoId<TurningPointPrototype>? turningPoint = null)
+            ProtoId<TurningPointPrototype>? turningPoint = null,
+            ProtoId<MagicArchetypePrototype>? magicArchetype = null)
         {
             Name = name;
             FlavorText = flavortext;
@@ -180,6 +183,7 @@ namespace Content.Shared.Preferences
             UniverseOrigin = universeOrigin;
             Motive = motive;
             TurningPoint = turningPoint;
+            MagicArchetype = magicArchetype;
 
             var hasHighPrority = false;
             foreach (var (key, value) in _jobPriorities)
@@ -215,7 +219,8 @@ namespace Content.Shared.Preferences
                 other.Alignment,
                 other.UniverseOrigin,
                 other.Motive,
-                other.TurningPoint)
+                other.TurningPoint,
+                other.MagicArchetype)
         {
         }
 
@@ -397,6 +402,7 @@ namespace Content.Shared.Preferences
             profile.UniverseOrigin = baseProfile.UniverseOrigin;
             profile.Motive = baseProfile.Motive;
             profile.TurningPoint = baseProfile.TurningPoint;
+            profile.MagicArchetype = baseProfile.MagicArchetype;
             return profile;
         }
 

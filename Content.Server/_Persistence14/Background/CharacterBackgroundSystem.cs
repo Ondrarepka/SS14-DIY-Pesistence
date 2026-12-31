@@ -77,6 +77,14 @@ public sealed partial class CharacterBackgroundSystem : EntitySystem
             var alignment = ProtoMan.Index<TurningPointPrototype>(profile.TurningPoint);
             effects.AddRange(alignment.Effects);
         }
+        if (profile.MagicArchetype != null &&
+            profile.UniverseOrigin != null &&
+            ProtoMan.TryIndex<UniverseOriginPrototype>(profile.UniverseOrigin, out var origin) &&
+            origin.MagicEligible)
+        {
+            var archetype = ProtoMan.Index<MagicArchetypePrototype>(profile.MagicArchetype);
+            effects.AddRange(archetype.Effects);
+        }
         foreach (var effect in effects)
         {
             if (!ProtoMan.Resolve(effect, out var effectProto))

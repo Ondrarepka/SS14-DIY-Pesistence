@@ -21,4 +21,7 @@ public sealed partial class UniverseOriginPrototype : IPrototype
     [DataField]
     public HashSet<JobRequirement>? Requirements;
 
+    [DataField]
+    public bool MagicEligible;
+
 }
