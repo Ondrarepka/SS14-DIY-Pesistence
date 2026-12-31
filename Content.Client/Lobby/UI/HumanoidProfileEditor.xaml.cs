@@ -93,8 +93,8 @@ namespace Content.Client.Lobby.UI
 
         private ISawmill _sawmill;
 
-        public string ThresholdLore = "Travel into the Threshold is strictly one way and so you left everything behind the moment you passed through the true-space barrier.\nThe Threshold is divided into sectors; each sector has an abundance of rare materials and xeno-artifacts.\nYou settled within one of these sectors and intended to stay until..";
-        public string NexusLore = "At the center of each Threshold is the [bold]Nexus Space[/bold].\nThis space is shared and accessible through the Thresholds of over a dozen universes.\nThis sector is colonized as neutral territory to prevent the outbreak of [bold][color=red]Universal War[/bold][/color].\nThe major powers from the connected universes send colonists into the Nexus Space as 'independents'.";
+        public string ThresholdLore = "Crossing into the Threshold only ever goes one way, and everyone who makes the trip leaves something behind on the far side.\nThe work out here is steady and the pay is better than it ought to be. Most crews learn early not to ask why.\nYou found a sector that suited you, kept your head down, and meant to stay until..";
+        public string NexusLore = "Where the Thresholds press closest together lies [bold]Nexus Space[/bold], with this station anchored at the heart of it.\nNo single power holds it. The charter says it's shared to keep the peace, and that may even be most of the truth.\nWhatever Processing draws up from below keeps the lights on and the coffers full. [bold][color=red]No two people agree on what it is[/color][/bold], and the ones who've worked there longest tend to change the subject.\nYou came aboard as an independent, the same as everyone else. Some nights the decks go quieter than they should.";
 
         private MarkingsViewModel _markingsModel = new();
 
@@ -137,18 +137,7 @@ namespace Content.Client.Lobby.UI
             {
                 SelectAlignment(args);
             };
-            BGButton.AddItem("*UNSELECTED*");
-            foreach (var background in _prototypeManager.EnumeratePrototypes<UniverseOriginPrototype>())
-            {
-                var bgIndex = BGButton.ItemCount;
-                BGButton.AddItem(background.Name);
-                if (!_requirements.IsAllowed(background.Requirements, Profile, out var reason))
-                {
-                    BGButton.SetItemDisabled(bgIndex, true);
-                    // shortcut: OptionButton has no per-item tooltip API, so the reason is appended to the label instead
-                    BGButton.SetItemText(bgIndex, $"{background.Name} ({reason.ToMarkup()})");
-                }
-            }
+            RefreshOrigins();
 
             BGButton.OnItemSelected += args =>
             {
@@ -458,6 +447,28 @@ namespace Content.Client.Lobby.UI
                 CheckReady();
                 RefreshBackgroundTraits();
             };
+        }
+
+        /// <summary>
+        /// Rebuilds the Origin options and their playtime locks, keeping the current selection.
+        /// </summary>
+        public void RefreshOrigins()
+        {
+            var selected = BGButton.SelectedId;
+            BGButton.Clear();
+            BGButton.AddItem("*UNSELECTED*");
+            foreach (var background in _prototypeManager.EnumeratePrototypes<UniverseOriginPrototype>())
+            {
+                var bgIndex = BGButton.ItemCount;
+                BGButton.AddItem(background.Name);
+                if (!_requirements.IsAllowed(background.Requirements, Profile, out var reason))
+                {
+                    BGButton.SetItemDisabled(bgIndex, true);
+                    // shortcut: OptionButton has no per-item tooltip API, so the reason is appended to the label instead
+                    BGButton.SetItemText(bgIndex, $"{background.Name} ({reason.ToString()})");
+                }
+            }
+            BGButton.SelectId(selected);
         }
 
         private void SelectUniverseOrigin(OptionButton.ItemSelectedEventArgs args)

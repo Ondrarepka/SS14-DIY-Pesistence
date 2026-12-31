@@ -54,33 +54,43 @@
 
 - type: backgroundEffect
   id: TraitOriginUnaware
-  description: "[color=green]You will gain the 'Unaware' trait."
+  description: "[color=green]You will gain the 'Unaware' trait.\nA codex entry will be unlocked."
   traits:
     - OriginUnaware
+  codexEntries:
+    - Unaware101
 
 - type: backgroundEffect
   id: TraitOriginSuspicious
-  description: "[color=green]You will gain the 'Suspicious' trait."
+  description: "[color=green]You will gain the 'Suspicious' trait.\nA codex entry will be unlocked."
   traits:
     - OriginSuspicious
+  codexEntries:
+    - Suspicious101
 
 - type: backgroundEffect
   id: TraitOriginWarden
-  description: "[color=green]You will gain the 'Warden' trait."
+  description: "[color=green]You will gain the 'Warden' trait.\nA codex entry will be unlocked."
   traits:
     - OriginWarden
+  codexEntries:
+    - Warden101
 
 - type: backgroundEffect
   id: TraitOriginListener
-  description: "[color=green]You will gain the 'Listener' trait."
+  description: "[color=green]You will gain the 'Listener' trait.\nA codex entry will be unlocked."
   traits:
     - OriginListener
+  codexEntries:
+    - Listener101
 
 - type: backgroundEffect
   id: TraitOriginDevoted
-  description: "[color=green]You will gain the 'Devoted' trait."
+  description: "[color=green]You will gain the 'Devoted' trait.\nA codex entry will be unlocked."
   traits:
     - OriginDevoted
+  codexEntries:
+    - Devoted101
 
 
 - type: backgroundEffect

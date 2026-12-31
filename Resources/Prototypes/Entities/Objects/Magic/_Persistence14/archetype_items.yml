@@ -22,9 +22,9 @@
   components:
     - type: Spellbook
       spellActions:
-        ActionSummonGhosts: null
-        ActionSummonGuns: null
-        ActionSummonMagic: null
+        ActionSummonGhosts: 1
+        ActionSummonGuns: 1
+        ActionSummonMagic: 1
 
 - type: entity
   parent: BaseSpellbook
@@ -35,7 +35,7 @@
     - type: Spellbook
       spellActions:
         ActionFireball: null
-        ActionSummonMagic: null
+        ActionSummonMagic: 1
         ActionBlink: null
         ActionKnock: null
         ActionChargeSpell: null

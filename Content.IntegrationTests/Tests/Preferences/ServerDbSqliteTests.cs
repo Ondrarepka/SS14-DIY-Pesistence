@@ -125,6 +125,22 @@ namespace Content.IntegrationTests.Tests.Preferences
         }
 
         [Test]
+        public async Task TestMagicArchetypeRoundTrip()
+        {
+            var pair = Pair;
+            var db = GetDb(pair.Server);
+            var preferences = (ServerPreferencesManager)pair.Server.ResolveDependency<IServerPreferencesManager>();
+            var username = NewUserId();
+            var original = CharlieCharlieson();
+            original.MagicArchetype = "Magician";
+            await db.InitPrefsAsync(username, new HumanoidCharacterProfile());
+            await db.SaveCharacterSlotAsync(username, original, 0);
+            var prefs = await db.GetPlayerPreferencesAsync(username);
+            var profile = preferences.ConvertProfiles(prefs!.Profiles.Find(p => p.Slot == 0));
+            Assert.That(profile.MagicArchetype, Is.EqualTo(original.MagicArchetype));
+        }
+
+        [Test]
         public async Task TestDeleteCharacter()
         {
             var pair = Pair;

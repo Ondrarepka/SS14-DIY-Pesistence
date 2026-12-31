@@ -147,7 +147,10 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
         _window.TraitsBox.RemoveAllChildren();
         foreach (var trait in data.Traits)
         {
-            var traitProto = _prototypeManager.Index(trait);
+            // Saved characters may reference traits that have since been removed.
+            if (!_prototypeManager.TryIndex(trait, out var traitProto))
+                continue;
+
             TraitPreferenceSelector traitBar = new(traitProto);
             traitBar.Checkbox.Disabled = true;
             traitBar.Checkbox.Pressed = true;

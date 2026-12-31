@@ -1091,6 +1091,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("hair_name");
 
+                    b.Property<string>("MagicArchetype")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("magic_archetype");
+
                     b.Property<byte[]>("Markings")
                         .HasColumnType("jsonb")
                         .HasColumnName("markings");
