@@ -15,3 +15,36 @@ ps14-background-origin-devoted-desc = You've already given your answer. You're j
 
 ps14-background-origin-freelancer-pledge = Freelancer's pledge
 ps14-background-origin-freelancer-pledge-desc = You've formally renounced all ties to any outside organization or chain of command.
+
+ps14-archetype-physical-adept-weapon = Physical Adept
+ps14-archetype-physical-adept-weapon-desc = You channel your magic through your own body and the weapon in your hands.
+
+ps14-archetype-aspected-sorcery = Aspected Sorcery
+ps14-archetype-aspected-sorcery-desc = You've gone deep into one school at the cost of the others: Sorcery.
+
+ps14-archetype-aspected-conjuring = Aspected Conjuring
+ps14-archetype-aspected-conjuring-desc = You've gone deep into one school at the cost of the others: Conjuring.
+
+ps14-archetype-aspected-conjuring-guardian = Guardian Bond
+ps14-archetype-aspected-conjuring-guardian-desc = Your conjuring extends to something bound to walk beside you.
+
+ps14-archetype-aspected-enchanting-wand-door = Aspected Enchanting (Wand)
+ps14-archetype-aspected-enchanting-wand-door-desc = You've gone deep into one school at the cost of the others: Enchanting.
+
+ps14-archetype-aspected-enchanting-wand-locker = Aspected Enchanting (Locker Wand)
+ps14-archetype-aspected-enchanting-wand-locker-desc = Your enchanting work extends to opening what should stay shut.
+
+ps14-archetype-aspected-enchanting-staff = Aspected Enchanting (Staff)
+ps14-archetype-aspected-enchanting-staff-desc = Your enchanting work extends to a staff that gives inanimate things a will of their own.
+
+ps14-archetype-magician-spellbook = Magician
+ps14-archetype-magician-spellbook-desc = You've spread yourself thin across every school rather than mastering one.
+
+ps14-archetype-magician-enchanting = Magician (Enchanting)
+ps14-archetype-magician-enchanting-desc = Your generalist's training includes a taste of Enchanting.
+
+ps14-archetype-mystic-adept-spell = Mystic Adept (Spell)
+ps14-archetype-mystic-adept-spell-desc = Half your power went into a single spell, and half into your body.
+
+ps14-archetype-mystic-adept-weapon = Mystic Adept (Weapon)
+ps14-archetype-mystic-adept-weapon-desc = Half your power went into this weapon, and half into a single spell.

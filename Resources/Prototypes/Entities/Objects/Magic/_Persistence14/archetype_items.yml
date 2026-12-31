@@ -1,0 +1,53 @@
+# Combined spellbooks for the Magic Archetype kits (Task 7).
+# Reuses existing Wizard spellbook actions from the catalog - no new spell/rune effects.
+
+- type: entity
+  parent: BaseSpellbook
+  id: AspectedSorcerySpellbook
+  name: aspected sorcery spellbook
+  description: A tome devoted entirely to the Sorcery school - offense and defense, nothing else.
+  components:
+    - type: Spellbook
+      spellActions:
+        ActionFireball: null
+        ActionForceWall: null
+        ActionRepulse: null
+        ActionSmoke: null
+
+- type: entity
+  parent: BaseSpellbook
+  id: AspectedConjuringSpellbook
+  name: aspected conjuring spellbook
+  description: A tome devoted entirely to the Conjuring school - summoning allies, guns, and chaos.
+  components:
+    - type: Spellbook
+      spellActions:
+        ActionSummonGhosts: null
+        ActionSummonGuns: null
+        ActionSummonMagic: null
+
+- type: entity
+  parent: BaseSpellbook
+  id: MagicianSpellbook
+  name: magician's spellbook
+  description: A generalist's tome - a shallow taste of every school, plus a toolkit of utility tricks.
+  components:
+    - type: Spellbook
+      spellActions:
+        ActionFireball: null
+        ActionSummonMagic: null
+        ActionBlink: null
+        ActionKnock: null
+        ActionChargeSpell: null
+        ActionPolymorphJaunt: null
+        ActionMindSwap: null
+
+- type: entity
+  parent: BaseSpellbook
+  id: MysticAdeptSpellbook
+  name: mystic adept's spellbook
+  description: A thin, half-finished tome holding only a single spell - the rest of the power went into the body instead.
+  components:
+    - type: Spellbook
+      spellActions:
+        ActionBlink: null

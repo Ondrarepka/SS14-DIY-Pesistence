@@ -1,0 +1,45 @@
+# Magic Archetype kits (Task 7). Mirrors Shadowrun 5e's four magic-user types, mapped onto the
+# Wizard spellbook catalog's three "skill groups" (Sorcery/Conjuring/Enchanting).
+# Deliberately a subset of the catalog each - not the whole thing.
+
+- type: magicArchetype
+  id: PhysicalAdept
+  name: Physical Adept
+  description: "You never learned to cast a single spell, and you never needed to. Whatever moves through you now moves through your fists, your feet, the weapon in your hand - never anything you'd call a spell.\n[italic]No spells, no runes. Just a body that isn't entirely yours anymore."
+  effects:
+    - ArchetypePhysicalAdept
+
+- type: magicArchetype
+  id: AspectedSorcery
+  name: Aspected Magician (Sorcery)
+  description: "You went deep instead of wide, and what you chose was force applied directly - fire, walls, blasts of raw pressure.\n[italic]Everything the Sorcery school has to offer, and nothing else."
+  effects:
+    - ArchetypeAspectedSorcery
+
+- type: magicArchetype
+  id: AspectedConjuring
+  name: Aspected Magician (Conjuring)
+  description: "You went deep instead of wide, and what you chose was calling things - ghosts, guns, stranger things still - into being on your command.\n[italic]Everything the Conjuring school has to offer, and nothing else."
+  effects:
+    - ArchetypeAspectedConjuring
+
+- type: magicArchetype
+  id: AspectedEnchanting
+  name: Aspected Magician (Enchanting)
+  description: "You went deep instead of wide, and what you chose was binding power into objects - wands, staves, things that do the working so you don't have to.\n[italic]Everything the Enchanting school has to offer, and nothing else."
+  effects:
+    - ArchetypeAspectedEnchanting
+
+- type: magicArchetype
+  id: Magician
+  name: Magician
+  description: "You never picked a specialty, and now you never will - a little of everything, spread thin across every school, plus whatever tricks didn't fit in any of them.\n[italic]Breadth over depth. A generalist's toolkit, nothing mastered."
+  effects:
+    - ArchetypeMagician
+
+- type: magicArchetype
+  id: MysticAdept
+  name: Mystic Adept
+  description: "You split what power you have between two things that should each have taken all of it - a single spell, and a weapon that isn't quite as deadly as it should be.\n[italic]Weaker at both than a specialist in either."
+  effects:
+    - ArchetypeMysticAdept

@@ -115,3 +115,45 @@
   description: "[color=green]You will unlock a Codex entry."
   codexEntries:
     - Luminal101
+
+# Magic Archetype kits (Task 7)
+- type: backgroundEffect
+  id: ArchetypePhysicalAdept
+  description: "[color=green]You will gain a Mjollnir."
+  traits:
+    - ArchetypePhysicalAdeptWeapon
+
+- type: backgroundEffect
+  id: ArchetypeAspectedSorcery
+  description: "[color=green]You will gain a spellbook of Fireball, Force Wall, Repulse, and Smoke."
+  traits:
+    - ArchetypeAspectedSorcery
+
+- type: backgroundEffect
+  id: ArchetypeAspectedConjuring
+  description: "[color=green]You will gain a spellbook of Summon Ghosts, Summon Guns, and Summon Magic, plus a Guardian Deck."
+  traits:
+    - ArchetypeAspectedConjuring
+    - ArchetypeAspectedConjuringGuardian
+
+- type: backgroundEffect
+  id: ArchetypeAspectedEnchanting
+  description: "[color=green]You will gain a door-polymorph wand, a locker wand, and a Staff of Animation."
+  traits:
+    - ArchetypeAspectedEnchantingWandDoor
+    - ArchetypeAspectedEnchantingWandLocker
+    - ArchetypeAspectedEnchantingStaff
+
+- type: backgroundEffect
+  id: ArchetypeMagician
+  description: "[color=green]You will gain a generalist's spellbook (Fireball, Summon Magic, Blink, Knock, Charge, Ethereal Jaunt, Mind Swap) and a door-polymorph wand."
+  traits:
+    - ArchetypeMagicianSpellbook
+    - ArchetypeMagicianEnchanting
+
+- type: backgroundEffect
+  id: ArchetypeMysticAdept
+  description: "[color=green]You will gain a single Blink spell and a sledgehammer."
+  traits:
+    - ArchetypeMysticAdeptSpell
+    - ArchetypeMysticAdeptWeapon

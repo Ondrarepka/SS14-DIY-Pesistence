@@ -1,0 +1,79 @@
+# Gear-granting traits backing the 6 Magic Archetype kits (Task 7).
+# All selectable: false - these are never picked directly, only granted via backgroundEffect.
+
+- type: trait
+  id: ArchetypePhysicalAdeptWeapon
+  name: ps14-archetype-physical-adept-weapon
+  description: ps14-archetype-physical-adept-weapon-desc
+  traitGear: Mjollnir
+  selectable: false
+
+- type: trait
+  id: ArchetypeAspectedSorcery
+  name: ps14-archetype-aspected-sorcery
+  description: ps14-archetype-aspected-sorcery-desc
+  traitGear: AspectedSorcerySpellbook
+  selectable: false
+
+- type: trait
+  id: ArchetypeAspectedConjuring
+  name: ps14-archetype-aspected-conjuring
+  description: ps14-archetype-aspected-conjuring-desc
+  traitGear: AspectedConjuringSpellbook
+  selectable: false
+
+- type: trait
+  id: ArchetypeAspectedConjuringGuardian
+  name: ps14-archetype-aspected-conjuring-guardian
+  description: ps14-archetype-aspected-conjuring-guardian-desc
+  traitGear: GuardianDeck
+  selectable: false
+
+- type: trait
+  id: ArchetypeAspectedEnchantingWandDoor
+  name: ps14-archetype-aspected-enchanting-wand-door
+  description: ps14-archetype-aspected-enchanting-wand-door-desc
+  traitGear: WeaponWandPolymorphDoor
+  selectable: false
+
+- type: trait
+  id: ArchetypeAspectedEnchantingWandLocker
+  name: ps14-archetype-aspected-enchanting-wand-locker
+  description: ps14-archetype-aspected-enchanting-wand-locker-desc
+  traitGear: WeaponWandLocker
+  selectable: false
+
+- type: trait
+  id: ArchetypeAspectedEnchantingStaff
+  name: ps14-archetype-aspected-enchanting-staff
+  description: ps14-archetype-aspected-enchanting-staff-desc
+  traitGear: AnimationStaff
+  selectable: false
+
+- type: trait
+  id: ArchetypeMagicianSpellbook
+  name: ps14-archetype-magician-spellbook
+  description: ps14-archetype-magician-spellbook-desc
+  traitGear: MagicianSpellbook
+  selectable: false
+
+- type: trait
+  id: ArchetypeMagicianEnchanting
+  name: ps14-archetype-magician-enchanting
+  description: ps14-archetype-magician-enchanting-desc
+  traitGear: WeaponWandPolymorphDoor
+  selectable: false
+
+- type: trait
+  id: ArchetypeMysticAdeptSpell
+  name: ps14-archetype-mystic-adept-spell
+  description: ps14-archetype-mystic-adept-spell-desc
+  traitGear: MysticAdeptSpellbook
+  selectable: false
+
+- type: trait
+  id: ArchetypeMysticAdeptWeapon
+  name: ps14-archetype-mystic-adept-weapon
+  description: ps14-archetype-mystic-adept-weapon-desc
+  traitGear: Sledgehammer
+  selectable: false
