@@ -232,8 +232,7 @@ public sealed partial class CodexSystem : EntitySystem
         var mob = args.User;
         if (_crewMetaRecords.MetaRecords == null) return;
         if (!_crewMetaRecords.MetaRecords.TryGetRecord(Name(mob), out var crewrecord) || crewrecord == null) return;
-        // Roll (and consume the fragment) exactly once per use, whether or not a new entry is left to unlock -
-        // every reachable path below now deletes the fragment, so this can never be re-rolled for free.
+        // Roll exactly once per use, whether or not a new entry is left to unlock.
         TryGrantBonusAction(mob, ent.Comp);
         foreach (var entry in ent.Comp.PossibleEntries)
         {
@@ -244,8 +243,14 @@ public sealed partial class CodexSystem : EntitySystem
             return;
         }
         NotifyPlayer(mob, "You have learned everything this has to teach.");
-        args.Handled = true;
-        QueueDel(ent);
+        // Ordinary Fragments keep their original behavior here (survive exhaustion, no deletion). Only a
+        // bonus-roll-bearing Fragment is also deleted on exhaustion, so its roll above can never be repeated
+        // for free by spamming an exhausted item - scoped to the one Fragment type that actually needs it.
+        if (ent.Comp.BonusActionChance > 0)
+        {
+            args.Handled = true;
+            QueueDel(ent);
+        }
     }
 
     /// <summary>
