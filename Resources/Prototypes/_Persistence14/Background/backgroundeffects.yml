@@ -138,18 +138,18 @@
 
 - type: backgroundEffect
   id: ArchetypeAspectedEnchanting
-  description: "[color=green]You will gain a door-polymorph wand, a locker wand, and a Staff of Animation."
+  description: "[color=green]You will gain a door-polymorph wand, a locker wand, a Staff of Animation, and a Singularity Hammer."
   traits:
     - ArchetypeAspectedEnchantingWandDoor
     - ArchetypeAspectedEnchantingWandLocker
     - ArchetypeAspectedEnchantingStaff
+    - ArchetypeAspectedEnchantingHammer
 
 - type: backgroundEffect
   id: ArchetypeMagician
-  description: "[color=green]You will gain a generalist's spellbook (Fireball, Summon Magic, Blink, Knock, Charge, Ethereal Jaunt, Mind Swap) and a door-polymorph wand."
+  description: "[color=green]You will gain a generalist's spellbook (Fireball, Summon Magic, Blink, Knock, Charge, Ethereal Jaunt, Mind Swap)."
   traits:
     - ArchetypeMagicianSpellbook
-    - ArchetypeMagicianEnchanting
 
 - type: backgroundEffect
   id: ArchetypeMysticAdept

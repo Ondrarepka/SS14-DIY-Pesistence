@@ -51,17 +51,17 @@
   selectable: false
 
 - type: trait
+  id: ArchetypeAspectedEnchantingHammer
+  name: ps14-archetype-aspected-enchanting-hammer
+  description: ps14-archetype-aspected-enchanting-hammer-desc
+  traitGear: SingularityHammer
+  selectable: false
+
+- type: trait
   id: ArchetypeMagicianSpellbook
   name: ps14-archetype-magician-spellbook
   description: ps14-archetype-magician-spellbook-desc
   traitGear: MagicianSpellbook
-  selectable: false
-
-- type: trait
-  id: ArchetypeMagicianEnchanting
-  name: ps14-archetype-magician-enchanting
-  description: ps14-archetype-magician-enchanting-desc
-  traitGear: WeaponWandPolymorphDoor
   selectable: false
 
 - type: trait

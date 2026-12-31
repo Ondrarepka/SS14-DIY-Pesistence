@@ -37,11 +37,11 @@ ps14-archetype-aspected-enchanting-wand-locker-desc = Your enchanting work exten
 ps14-archetype-aspected-enchanting-staff = Aspected Enchanting (Staff)
 ps14-archetype-aspected-enchanting-staff-desc = Your enchanting work extends to a staff that gives inanimate things a will of their own.
 
+ps14-archetype-aspected-enchanting-hammer = Aspected Enchanting (Hammer)
+ps14-archetype-aspected-enchanting-hammer-desc = Your enchanting work extends to a hammer bound with power of its own.
+
 ps14-archetype-magician-spellbook = Magician
 ps14-archetype-magician-spellbook-desc = You've spread yourself thin across every school rather than mastering one.
-
-ps14-archetype-magician-enchanting = Magician (Enchanting)
-ps14-archetype-magician-enchanting-desc = Your generalist's training includes a taste of Enchanting.
 
 ps14-archetype-mystic-adept-spell = Mystic Adept (Spell)
 ps14-archetype-mystic-adept-spell-desc = Half your power went into a single spell, and half into your body.
