@@ -14,4 +14,4 @@ ps14-background-origin-devoted = Devoted
 ps14-background-origin-devoted-desc = You've already given your answer. You're just waiting for it to matter.
 
 ps14-background-origin-freelancer-pledge = Freelancer's pledge
-ps14-background-origin-freelancer-pledge-desc = Everyone who enters Nexus Space must renounce all formal ties to any outside organization.
+ps14-background-origin-freelancer-pledge-desc = You've formally renounced all ties to any outside organization or chain of command.

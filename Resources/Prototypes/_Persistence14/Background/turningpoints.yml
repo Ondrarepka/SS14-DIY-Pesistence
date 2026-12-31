@@ -1,34 +1,34 @@
 - type: turningPoint
   id: ChosenByAuthority
-  name: Chosen for the Nexus
-  description: "The ruling authority in your sector selected you to send into the [bold]Nexus Space[/bold].\nYou must cut formal ties as the [bold]NCC[/bold] requires that everyone who enters [bold]Nexus Space[/bold] does so as an independent."
+  name: Chosen for Deployment
+  description: "Your superiors selected you for a posting that comes with no company backing.\nThe paperwork was clear on one point: you go in with your formal ties already cut, as an independent."
   effects:
     - TraitPledge
 
 - type: turningPoint
   id: FellFromGrace
   name: Suddenly Disgraced
-  description: "As your reputation with the local authorities soured you were to flee into the [bold]Nexus Space[/bold].\nBecause of the [bold]NCC[/bold] and the [italic]Independents Truce[/italic] you know your pursuers cannot follow you into the [bold]Nexus Space[/bold]."
+  description: "As your reputation with the local authorities soured, running was the only option left.\nOut past the reach of whichever flag you used to fly, nobody chasing you has any authority left to act on."
   effects:
     - TraitPledge
 
 - type: turningPoint
   id: Magician
-  name: Encountered by a Magician
-  description: "You encountered a strange traveler from beyond your Universe.\nThey claimed to be a [color=gray]Magician[/color] and convinced you to travel to the [bold]Nexus Space[/bold].\nYou left everything behind to pursue this Destiny."
+  name: A Stranger's Offer
+  description: "A stranger passed through your sector with claims too strange to repeat, and a proposition stranger still.\nYou should have walked away. Instead you left everything behind to follow where they pointed."
   effects:
     - TraitPledge
 
 - type: turningPoint
   id: Priestess
-  name: Encouraged by a Priestess
-  description: "You encountered a wise [color=yellow]Priestess[/color] who knew many secrets of the Threshold.\nShe encouraged you to travel to the [bold]Nexus Space[/bold] to seek the Gods.\nYou left everything behind to pursue this Destiny."
+  name: A Quiet Conviction
+  description: "Someone you trusted spoke with total certainty about secrets hiding just past the edge of what's charted.\nYou believed them enough to leave everything behind to go looking."
   effects:
     - TraitPledge
 
 - type: turningPoint
   id: Rational
-  name: Lectured by a Rationalist
-  description: "A rationalist genius gave a lecture in your sector.\nThey said that everything about the Threshold can be explained by the science being conducted in the [bold]Nexus Space[/bold].\nYou left everything behind to pursue this Destiny."
+  name: A Compelling Argument
+  description: "A visiting lecturer laid out, point by point, a theory too coherent to dismiss about what's really out past the edge of surveyed space.\nYou left everything behind to see for yourself."
   effects:
     - TraitPledge
