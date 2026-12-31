@@ -28,4 +28,13 @@ public sealed partial class CodexFragmentComponent : Component
     [DataField]
     public EntProtoId? BonusAction;
 
+    /// <summary>
+    /// The action entity granted by a successful <see cref="BonusActionChance"/> roll, if any. Persisted (rather
+    /// than a throwaway local) so a repeat grant on the same fragment instance dedupes via
+    /// <c>ActionContainerSystem.EnsureAction</c> instead of stacking a second action entity - same pattern as
+    /// <see cref="GuideActionGranterComponent.ActionEntity"/>.
+    /// </summary>
+    [DataField]
+    public EntityUid? BonusActionEntity;
+
 }

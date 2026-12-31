@@ -230,9 +230,11 @@ public sealed partial class CodexSystem : EntitySystem
     private void CodexFragmentAfterInteract(Entity<CodexFragmentComponent> ent, ref UseInHandEvent args)
     {
         var mob = args.User;
-        TryGrantBonusAction(mob, ent.Comp);
         if (_crewMetaRecords.MetaRecords == null) return;
         if (!_crewMetaRecords.MetaRecords.TryGetRecord(Name(mob), out var crewrecord) || crewrecord == null) return;
+        // Roll (and consume the fragment) exactly once per use, whether or not a new entry is left to unlock -
+        // every reachable path below now deletes the fragment, so this can never be re-rolled for free.
+        TryGrantBonusAction(mob, ent.Comp);
         foreach (var entry in ent.Comp.PossibleEntries)
         {
             if (crewrecord.UnlockedEntries.Contains(entry)) continue;
@@ -242,6 +244,8 @@ public sealed partial class CodexSystem : EntitySystem
             return;
         }
         NotifyPlayer(mob, "You have learned everything this has to teach.");
+        args.Handled = true;
+        QueueDel(ent);
     }
 
     /// <summary>
@@ -255,8 +259,7 @@ public sealed partial class CodexSystem : EntitySystem
             return;
         if (!_random.Prob(comp.BonusActionChance))
             return;
-        EntityUid? actionId = null;
-        _actions.AddAction(mob, ref actionId, comp.BonusAction);
+        _actions.AddAction(mob, ref comp.BonusActionEntity, comp.BonusAction);
     }
 
     private void OnSenseAnomaly(Entity<ActorComponent> ent, ref SenseAnomalyEvent args)
