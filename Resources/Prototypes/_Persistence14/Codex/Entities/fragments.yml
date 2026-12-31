@@ -99,6 +99,19 @@
       - Warden105
 
 
+# Rare, otherwise-unlabeled variant (Task 8): identical name/description/sprite/possibleEntries to
+# GreenCodexFragment (inherited, nothing overridden here but the bonus fields below), so it's indistinguishable
+# from a normal Fragment by inspection. On use it has an 8% chance to also silently grant ActionFlashRune (the
+# weakest rune action in the catalog - see rune_spells.yml) - no popup/message in either outcome. This is how
+# an Unaware/Suspicious character (who gets no Origin-granted magic) can still stumble into a sliver of it.
+- type: entity
+  id: GreenCodexFragmentRareVariant
+  parent: GreenCodexFragment
+  components:
+  - type: CodexFragment
+    bonusActionChance: 0.08
+    bonusAction: ActionFlashRune
+
 - type: entity
   id: LuminalCodexFragment
   parent: BaseCodexFragment

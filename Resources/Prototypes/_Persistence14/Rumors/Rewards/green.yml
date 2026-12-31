@@ -18,6 +18,17 @@
     sprite: _Persistence14/Objects/Specific/codex.rsi
     state: nt-codex
 
+# Rare, otherwise-unlabeled variant of the above (Task 8) - identical listing on purpose, see fragments.yml.
+- type: rumorReward
+  id: GreenCodexFragmentRareVariant
+  name: Codex Fragment (Nanotrasen)
+  description: "Will unlock a codex entry when used."
+  price: 2000
+  product: GreenCodexFragmentRareVariant
+  icon:
+    sprite: _Persistence14/Objects/Specific/codex.rsi
+    state: nt-codex
+
 - type: rumorReward
   id: GreenPlasmaCrate
   name: Plasma Shipment

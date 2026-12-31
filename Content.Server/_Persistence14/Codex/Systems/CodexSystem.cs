@@ -230,6 +230,7 @@ public sealed partial class CodexSystem : EntitySystem
     private void CodexFragmentAfterInteract(Entity<CodexFragmentComponent> ent, ref UseInHandEvent args)
     {
         var mob = args.User;
+        TryGrantBonusAction(mob, ent.Comp);
         if (_crewMetaRecords.MetaRecords == null) return;
         if (!_crewMetaRecords.MetaRecords.TryGetRecord(Name(mob), out var crewrecord) || crewrecord == null) return;
         foreach (var entry in ent.Comp.PossibleEntries)
@@ -241,6 +242,21 @@ public sealed partial class CodexSystem : EntitySystem
             return;
         }
         NotifyPlayer(mob, "You have learned everything this has to teach.");
+    }
+
+    /// <summary>
+    /// Rare, otherwise-unlabeled Fragment variants can carry a small chance to silently grant a single weak
+    /// rune action alongside (or instead of) the normal lore unlock above. No message/popup fires in either
+    /// outcome - the point of this path is that it's indistinguishable from a normal Fragment by inspection.
+    /// </summary>
+    private void TryGrantBonusAction(EntityUid mob, CodexFragmentComponent comp)
+    {
+        if (comp.BonusAction == null || comp.BonusActionChance <= 0)
+            return;
+        if (!_random.Prob(comp.BonusActionChance))
+            return;
+        EntityUid? actionId = null;
+        _actions.AddAction(mob, ref actionId, comp.BonusAction);
     }
 
     private void OnSenseAnomaly(Entity<ActorComponent> ent, ref SenseAnomalyEvent args)
