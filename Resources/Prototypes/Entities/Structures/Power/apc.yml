@@ -86,6 +86,7 @@
   - type: Apc
     voltage: Apc
   - type: ExtensionCableProvider
+    transferRange: 1
   - type: UserInterface
     interfaces:
       enum.ApcUiKey.Key:
