@@ -155,6 +155,17 @@ namespace Content.Client.Lobby.UI
                 SelectUniverseOrigin(args);
             };
 
+            MagicArchetypeButton.AddItem("*UNSELECTED*");
+            foreach (var archetype in _prototypeManager.EnumeratePrototypes<MagicArchetypePrototype>())
+            {
+                MagicArchetypeButton.AddItem(archetype.Name);
+            }
+
+            MagicArchetypeButton.OnItemSelected += args =>
+            {
+                SelectMagicArchetype(args);
+            };
+
             MotiveButton.AddItem("*UNSELECTED*");
             foreach (var motive in _prototypeManager.EnumeratePrototypes<MotivePrototype>())
             {
@@ -457,6 +468,7 @@ namespace Content.Client.Lobby.UI
                 BGTitleLabel.Text = string.Empty;
                 BGDescLabel.Text = string.Empty;
                 Profile?.UniverseOrigin = null;
+                UpdateMagicArchetypeVisibility();
                 CheckReady();
                 RefreshBackgroundTraits();
                 return;
@@ -475,9 +487,67 @@ namespace Content.Client.Lobby.UI
                 BGEffectsLabel.Text += $"\n{effectProto.Description}";
             }
             Profile?.UniverseOrigin = e.ID;
+            UpdateMagicArchetypeVisibility();
             CheckReady();
             RefreshBackgroundTraits();
             return;
+        }
+
+        private void SelectMagicArchetype(OptionButton.ItemSelectedEventArgs args)
+        {
+            MagicArchetypeButton.SelectId(args.Id);
+            if (args.Id == 0)
+            {
+                MagicArchetypeTitleLabel.Text = string.Empty;
+                MagicArchetypeDescLabel.Text = string.Empty;
+                MagicArchetypeEffectsLabel.Text = string.Empty;
+                Profile?.MagicArchetype = null;
+                CheckReady();
+                RefreshBackgroundTraits();
+                return;
+            }
+            var archetypeslist = _prototypeManager.EnumeratePrototypes<MagicArchetypePrototype>().ToList();
+            var archetypeInd = args.Id - 1;
+            if (archetypeInd < 0 || archetypeInd >= archetypeslist.Count)
+                return;
+            var archetype = archetypeslist.ElementAt(archetypeInd);
+            MagicArchetypeTitleLabel.Text = archetype.Name;
+            MagicArchetypeDescLabel.Text = archetype.Description;
+            MagicArchetypeEffectsLabel.Text = "";
+            foreach (var effect in archetype.Effects)
+            {
+                var effectProto = _prototypeManager.Index<BackgroundEffectPrototype>(effect);
+                MagicArchetypeEffectsLabel.Text += $"\n{effectProto.Description}";
+            }
+            Profile?.MagicArchetype = archetype.ID;
+            CheckReady();
+            RefreshBackgroundTraits();
+            return;
+        }
+
+        /// <summary>
+        /// Shows or hides the Magic Archetype control based on whether the currently-selected
+        /// UniverseOrigin is magic-eligible, clearing any prior selection if it is not.
+        /// </summary>
+        private void UpdateMagicArchetypeVisibility()
+        {
+            var eligible = false;
+            if (Profile?.UniverseOrigin != null)
+            {
+                var origin = _prototypeManager.Index<UniverseOriginPrototype>(Profile.UniverseOrigin);
+                eligible = origin.MagicEligible;
+            }
+
+            MagicArchetypeContainer.Visible = eligible;
+
+            if (!eligible && Profile?.MagicArchetype != null)
+            {
+                Profile.MagicArchetype = null;
+                MagicArchetypeButton.SelectId(0);
+                MagicArchetypeTitleLabel.Text = string.Empty;
+                MagicArchetypeDescLabel.Text = string.Empty;
+                MagicArchetypeEffectsLabel.Text = string.Empty;
+            }
         }
 
         private void SelectAlignment(OptionButton.ItemSelectedEventArgs args)
@@ -833,6 +903,35 @@ namespace Content.Client.Lobby.UI
                 BGTitleLabel.Text = string.Empty;
                 BGDescLabel.Text = string.Empty;
                 BGEffectsLabel.Text = string.Empty;
+            }
+            UpdateMagicArchetypeVisibility();
+            var magicArchetypeStatus = Profile?.MagicArchetype;
+            if (magicArchetypeStatus != null)
+            {
+                var ind = 0;
+                foreach (var archetype in _prototypeManager.EnumeratePrototypes<MagicArchetypePrototype>())
+                {
+                    ind++;
+                    if (archetype.ID == magicArchetypeStatus)
+                    {
+                        MagicArchetypeButton.SelectId(ind);
+                        MagicArchetypeTitleLabel.Text = archetype.Name;
+                        MagicArchetypeDescLabel.Text = archetype.Description;
+                        MagicArchetypeEffectsLabel.Text = "";
+                        foreach (var effect in archetype.Effects)
+                        {
+                            var effectProto = _prototypeManager.Index<BackgroundEffectPrototype>(effect);
+                            MagicArchetypeEffectsLabel.Text += $"\n{effectProto.Description}";
+                        }
+                    }
+                }
+            }
+            else
+            {
+                MagicArchetypeButton.SelectId(0);
+                MagicArchetypeTitleLabel.Text = string.Empty;
+                MagicArchetypeDescLabel.Text = string.Empty;
+                MagicArchetypeEffectsLabel.Text = string.Empty;
             }
             var alignmentStatus = Profile?.Alignment;
             if (alignmentStatus != null)

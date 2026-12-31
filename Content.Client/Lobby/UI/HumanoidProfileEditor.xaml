@@ -159,6 +159,19 @@
                                 <RichTextLabel Name="BGEffectsLabel" HorizontalAlignment="Left"/>
                             </BoxContainer>
                             <Control MinHeight="50" />
+                            <BoxContainer Name="MagicArchetypeContainer" Orientation="Vertical" Visible="False">
+                                <BoxContainer Orientation="Horizontal">
+                                    <Label Text="This character's magic manifests as " />
+                                    <OptionButton Name="MagicArchetypeButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <BoxContainer Orientation="Vertical" >
+                                    <Label Name="MagicArchetypeTitleLabel" Text="" StyleClasses="LabelHeading" />
+                                    <Control MinHeight="30" />
+                                    <RichTextLabel Name="MagicArchetypeDescLabel" HorizontalAlignment="Left"/>
+                                    <RichTextLabel Name="MagicArchetypeEffectsLabel" HorizontalAlignment="Left"/>
+                                </BoxContainer>
+                            </BoxContainer>
+                            <Control MinHeight="50" />
                             <BoxContainer Orientation="Horizontal">
                                 <Label Text="This character came to the Threshold seeking  " />
                                 <OptionButton Name="MotiveButton" HorizontalAlignment="Right" />
@@ -171,7 +184,7 @@
                             </BoxContainer>
                         </BoxContainer>
                     </ScrollContainer>
-              
+
                 </BoxContainer>
                 <BoxContainer Name="Journey" Orientation="Vertical" Margin="10">
                     <ScrollContainer VerticalExpand="True" HScrollEnabled="False" >
