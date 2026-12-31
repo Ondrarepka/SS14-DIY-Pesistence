@@ -1,34 +1,46 @@
 - type: universeOrigin
-  id: Zenith
-  name: Zenith Universe
-  description: "The Threshold in the Zenith Universe is controlled by the Solar Legion.\nColonists are brought into the Threshold by the Solar Legion and Nanotrasen.\n[italic]This is a suitable choice for characters from past Persistence 14 iterations."
+  id: Unaware
+  name: Unaware
+  description: "You've heard the rumors every long-haul crew trades to kill time, and dismissed them like anyone sane would. Whatever keeps this station's lights on and its coffers full, you've never once thought to ask twice. For now, not knowing is its own kind of comfort.\n[italic]A safe pick if you'd rather your character know nothing going in."
   effects:
-    - TraitOriginZenith
+    - TraitOriginUnaware
 
 - type: universeOrigin
-  id: Green
-  name: Green Universe
-  description: "The Threshold in the Green Universe is controlled by Nanotrasen. \nNanotrasen pays people to enter the Threshold as colonists.\n[italic]This is a suitable choice for traditional SS14 characters."
+  id: Suspicious
+  name: Suspicious
+  description: "Something about this station doesn't sit right with you - the hush that falls over whole decks at the wrong hour, how the brass go quiet whenever anyone asks where the real money comes from. You haven't pieced it together, and some days you're not sure you want to.\n[italic]A good starting point if you want room to investigate without committing to either side."
   effects:
-    - TraitOriginGreen
+    - TraitOriginSuspicious
 
 - type: universeOrigin
-  id: Marine
-  name: Marine Universe
-  description: "The Threshold in the Marine Universe is contested between the United Nations and an endless hoard of hostile aliens.\nColonists are drawn into the Threshold to support the conflict.\n[italic]This is a suitable choice for RMC characters."
+  id: Warden
+  name: Warden
+  description: "You know what this station is really built on top of, and you've made peace with the only answer that doesn't end in ruin: watch it, study it, and never let it get any further than it already has. Every clearance they grant you under that arrangement is one more thing you can keep from going wrong.\n[italic]A committed, heroic pick, available once a character has spent real time aboard."
+  requirements:
+    - !type:OverallPlaytimeRequirement
+      time: 10h
+  magicEligible: true
   effects:
-    - TraitOriginMarine
+    - TraitOriginWarden
 
 - type: universeOrigin
-  id: Precursor
-  name: Precursor Universe
-  description: "The Threshold in the Precursor Universe is controlled by a group of corporations which calls itself 'The Syndicate'.\nColonists are lured into the Threshold by the schemes of the Syndicate.\n[italic]This is a suitable choice for rougish characters."
+  id: Listener
+  name: Listener
+  description: "At some point it stopped being silence. A pressure behind your thoughts, a shape at the edge of every dream that wasn't there before - you've started hearing something that shouldn't have anything to say to you. You haven't answered yet. You tell yourself you won't.\n[italic]A liminal pick, caught between resisting and giving in."
+  requirements:
+    - !type:OverallPlaytimeRequirement
+      time: 5h
+  magicEligible: true
   effects:
-    - TraitOriginPrecursor
+    - TraitOriginListener
 
 - type: universeOrigin
-  id: Shadow
-  name: Shadow Universe
-  description: "The Threshold in the Shadow Universe is controlled by insipid, malevolent entities that manipulate mortals to do their bidding.\nColonists are tricked into entering the Threshold by the gambits of the Shadow Entities.\n[italic]This is an unusual origin."
+  id: Devoted
+  name: Devoted
+  description: "You heard it, and when the moment came to look away, you didn't. Whatever moves through this station's bones now moves through you too, and you've found that a great deal less frightening than everyone around you seems to. Nothing has ever felt more like company.\n[italic]A committed, villainous-leaning pick, the furthest a character can go."
+  requirements:
+    - !type:OverallPlaytimeRequirement
+      time: 10h
+  magicEligible: true
   effects:
-    - TraitOriginShadow
+    - TraitOriginDevoted

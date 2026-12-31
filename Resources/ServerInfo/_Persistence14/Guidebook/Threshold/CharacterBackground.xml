@@ -13,15 +13,15 @@
   ### Alignment
   Your character's moral alignment, from Lawful Good to Chaotic Evil. Your character gains a trait matching their alignment.
 
-  ### Universe of Origin
-  The universe your character comes from, which decides who controls the Threshold in their homeworld:
-  [bold]Zenith Universe[/bold]: Controlled by the Solar Legion. A suitable choice for characters from past Persistence 14 iterations.
-  [bold]Green Universe[/bold]: Controlled by Nanotrasen. A suitable choice for traditional SS14 characters.
-  [bold]Marine Universe[/bold]: Contested between the United Nations and an endless horde of hostile aliens. A suitable choice for RMC characters.
-  [bold]Precursor Universe[/bold]: Controlled by the corporations of the Syndicate. A suitable choice for roguish characters.
-  [bold]Shadow Universe[/bold]: Controlled by malevolent entities that manipulate mortals to do their bidding. An unusual origin.
+  ### Origin
+  How much your character knows, suspects, or has given in to about whatever the station's economy and Resonance research are really standing on:
+  [bold]Unaware[/bold]: Genuinely doesn't know. Pure roleplay flavor.
+  [bold]Suspicious[/bold]: Has an unconfirmed hunch something's wrong, but isn't committed to any side.
+  [bold]Warden[/bold]: Knows, and has committed to opposing or containing it.
+  [bold]Listener[/bold]: Has started hearing something back, but hasn't fully given in.
+  [bold]Devoted[/bold]: Has heard it, and answered.
 
-  Your universe of origin grants a trait and unlocks a Codex entry related to that universe.
+  Your origin grants a trait reflecting that relationship. Warden, Listener and Devoted each require a minimum amount of overall playtime before they can be selected.
 
   ### Motive
   Why your character came to the Threshold: [bold]Wealth[/bold], [bold]Power[/bold], [bold]Secret Knowledge[/bold], [bold]Friendship[/bold] or [bold]Enlightenment[/bold].

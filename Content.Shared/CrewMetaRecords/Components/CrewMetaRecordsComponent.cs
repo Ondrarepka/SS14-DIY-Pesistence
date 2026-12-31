@@ -93,7 +93,7 @@ public partial class CrewMetaRecord
     [DataField]
     public ProtoId<AlignmentPrototype> Alignment = "Neutral";
     [DataField]
-    public ProtoId<UniverseOriginPrototype> Origin = "Zenith";
+    public ProtoId<UniverseOriginPrototype> Origin = "Unaware";
     [DataField]
     public ProtoId<MotivePrototype> Motive = "Wealth";
     [DataField]
