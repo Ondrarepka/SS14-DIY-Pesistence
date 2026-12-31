@@ -7,6 +7,7 @@ using Content.Shared.EntityEffects.Effects;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Speech.Components;
@@ -803,6 +804,22 @@ namespace Content.Shared.Preferences
 
             _traitPreferences.Clear();
             _traitPreferences.UnionWith(GetValidTraits(traits, prototypeManager));
+
+            // Reset the UniverseOrigin if it no longer exists or its playtime requirements aren't met.
+            if (UniverseOrigin != null)
+            {
+                if (!prototypeManager.TryIndex(UniverseOrigin.Value, out var originPrototype))
+                {
+                    UniverseOrigin = null;
+                }
+                else if (originPrototype.Requirements != null)
+                {
+                    var entManager = collection.Resolve<IEntityManager>();
+                    var playTimes = collection.Resolve<ISharedPlaytimeManager>().GetPlayTimes(session);
+                    if (!JobRequirements.TryRequirementsMet(originPrototype.Requirements, playTimes, out _, entManager, prototypeManager, this))
+                        UniverseOrigin = null;
+                }
+            }
 
             // Checks prototypes exist for all loadouts and dump / set to default if not.
             var toRemove = new ValueList<string>();

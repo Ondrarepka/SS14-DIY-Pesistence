@@ -140,7 +140,14 @@ namespace Content.Client.Lobby.UI
             BGButton.AddItem("*UNSELECTED*");
             foreach (var background in _prototypeManager.EnumeratePrototypes<UniverseOriginPrototype>())
             {
+                var bgIndex = BGButton.ItemCount;
                 BGButton.AddItem(background.Name);
+                if (!_requirements.IsAllowed(background.Requirements, Profile, out var reason))
+                {
+                    BGButton.SetItemDisabled(bgIndex, true);
+                    // shortcut: OptionButton has no per-item tooltip API, so the reason is appended to the label instead
+                    BGButton.SetItemText(bgIndex, $"{background.Name} ({reason.ToMarkup()})");
+                }
             }
 
             BGButton.OnItemSelected += args =>

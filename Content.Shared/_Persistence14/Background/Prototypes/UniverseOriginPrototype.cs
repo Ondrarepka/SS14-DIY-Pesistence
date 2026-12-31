@@ -1,3 +1,4 @@
+using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Persistence14.Background.Prototypes;
@@ -16,5 +17,8 @@ public sealed partial class UniverseOriginPrototype : IPrototype
 
     [DataField]
     public List<ProtoId<BackgroundEffectPrototype>> Effects = new();
+
+    [DataField]
+    public HashSet<JobRequirement>? Requirements;
 
 }

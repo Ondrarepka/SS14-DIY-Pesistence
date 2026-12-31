@@ -182,6 +182,17 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         return true;
     }
 
+    /// <summary>
+    /// Check a raw set of requirements (not tied to a Job or Antag) against the current player.
+    /// </summary>
+    public bool IsAllowed(
+        HashSet<JobRequirement>? requirements,
+        HumanoidCharacterProfile? profile,
+        [NotNullWhen(false)] out FormattedMessage? reason)
+    {
+        return CheckRoleRequirements(requirements, profile, out reason);
+    }
+
     // This must be private so code paths can't accidentally skip requirement overrides. Call this through IsAllowed()
     private bool CheckRoleRequirements(HashSet<JobRequirement>? requirements, HumanoidCharacterProfile? profile, [NotNullWhen(false)] out FormattedMessage? reason)
     {
