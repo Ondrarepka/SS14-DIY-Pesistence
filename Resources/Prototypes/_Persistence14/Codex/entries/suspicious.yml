@@ -1,0 +1,39 @@
+- type: codexEntry
+  id: Suspicious101
+  name: Personal Log, First Entry
+  content: "Keeping this for myself, not for the file. Resonance draw spiked eleven percent over baseline the same week three people from Processing put in for transfer. Could be coincidence. Logging it anyway, because if it happens again I want to know I didn't imagine it the first time."
+  order: 0
+  category: Suspicious
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Suspicious102
+  name: Personal Log, Later Entry
+  content: "It happened again. Four times now. I've started calling it the undertow, just to myself, just so I have a word for the shape of the thing instead of 'nothing in particular'. I don't actually believe there's an undertow. I believe there's a pattern, and patterns have causes, and I intend to find this one even if everyone keeps telling me there's nothing to find."
+  order: 1
+  category: Suspicious
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Suspicious103
+  name: A Pattern in the Manifests
+  content: "Cross-referenced six months of cargo manifests against Resonance withdrawal logs. The discrepancy is small, maybe two percent, consistently in one direction, always timed to withdrawals nobody files a reason for. Small enough to be rounding error. Consistent enough that I don't believe it's rounding error. I haven't reported this. I keep almost reporting this."
+  order: 2
+  category: Suspicious
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Suspicious104
+  name: Complaint Form, Partially Redacted
+  content: "FORMAL COMPLAINT, Crew Welfare Office. Nature of complaint: noise disturbance, [REDACTED BY REQUESTER] affecting rest quality. Description: 'It isn't noise exactly. It's more like someone else's dream is leaking into mine through the wall, and the wall is the floor, and the floor is Processing.' Office response: complaint logged as unverifiable, forwarded to Facilities for a noise assessment. No further correspondence on file."
+  order: 3
+  category: Suspicious
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Suspicious105
+  name: A Warning Left in a Vent
+  content: "A note, folded small enough to wedge behind a vent grille in a maintenance crawlspace, addressed to whoever finds it next: 'Don't ask about the hum after the third klaxon. Don't ask who asked before you. Just do your shift and go home. I did, mostly, and I'm still here to tell you that.' Unsigned."
+  order: 4
+  category: Suspicious
+  unlockHint: "Use a Codex Fragment"

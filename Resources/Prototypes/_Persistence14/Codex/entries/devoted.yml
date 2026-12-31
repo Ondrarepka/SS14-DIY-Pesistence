@@ -1,0 +1,39 @@
+- type: codexEntry
+  id: Devoted101
+  name: A Hymn, First Verse
+  content: "[italic]Recovered from a data-slate found near Processing, undated, author unknown.[/italic]\n'Undersong, who hums beneath the deckplate: we did not wake you. You wake yourself, in your own time, by your own measure, and we have only ever opened doors you were already reaching for. Let no one among us claim otherwise. Let no one among us claim credit for a door we did not build the room behind.'"
+  order: 0
+  category: Devoted
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Devoted102
+  name: Catechism for the New Faithful
+  content: "[italic]Question-and-answer sheet, handwritten, passed hand to hand.[/italic]\n'Why do we feed it Resonance? Because it was already owed, long before we arrived to pay the debt.\nDoes it know we pay it? We do not know what it knows.\nDoes it love us for paying? It does not love anyone. It does not hate anyone either. That is not a disappointment. That is the whole of the comfort.'"
+  order: 1
+  category: Devoted
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Devoted103
+  name: On the Old Names
+  content: "[italic]Fragment, possibly a sermon.[/italic]\n'Some who came before us called it the King in Yellow, a name that belonged to someone else's god, borrowed whole from an old play because the borrower's own language hadn't caught up to what they'd found. We keep none of the old names, that one included. A name is a leash, and whatever moves beneath this station has never once worn one, and we will not be the ones to put it on.'"
+  order: 2
+  category: Devoted
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Devoted104
+  name: What We Give Back
+  content: "[italic]Attributed to a cargo-deck devotee, source unconfirmed.[/italic]\n'Every container we haul in from the black is not cargo to us. It is tribute, counted out in Resonance, and every doorway we buy open with it - every meter the charted sector grows - is a doorway we were given leave to open, not one we forced. Let the unaware call it trade. We know better than to call it only that.'"
+  order: 3
+  category: Devoted
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Devoted105
+  name: A Hymn, Last Verse
+  content: "[italic]Closing verse, same hand as the first.[/italic]\n'It does not love us. It does not hate us. It only continues, the way a tide continues, and we are permitted to continue alongside it for exactly as long as that permission holds. That has always been enough. It will have to go on being enough, because nothing more has ever been offered, and we have stopped waiting for it to be.'"
+  order: 4
+  category: Devoted
+  unlockHint: "Use a Codex Fragment"

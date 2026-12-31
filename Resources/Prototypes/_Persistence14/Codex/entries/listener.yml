@@ -1,0 +1,39 @@
+- type: codexEntry
+  id: Listener101
+  name: What I Hear After Lights-Out
+  content: "It isn't a voice. I want to be clear about that, because every time I try to describe it, it comes out sounding like a voice, and it isn't one. It's more like pressure finding the shape of a sentence. It arrives right as I'm falling under, every time, like it's been waiting at that exact door the whole day for me to open it."
+  order: 0
+  category: Listener
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Listener102
+  name: The Names I've Tried
+  content: "I've called it the hum. I've called it the weight. For a while I called it the low choir, because some nights it felt like more than one thing speaking at once, underneath itself. None of these are its name. I don't think it has one, or if it does, I don't think it would mean anything to me if I heard it. I keep naming it anyway. It's easier than admitting I don't know what I'm talking to."
+  order: 1
+  category: Listener
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Listener103
+  name: Transcript, Partial
+  content: "00:14 - nothing. just the usual pressure.\n00:41 - asked it a question out loud. felt stupid immediately.\n00:42 - it didn't answer. of course it didn't answer. it never answers, it just keeps being there, which somehow feels worse than an answer would\n01:09 - i think i fell asleep sitting up. don't remember finishing this entry. going to bed. real bed."
+  order: 2
+  category: Listener
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Listener104
+  name: Dreams Logged for the Record
+  content: "Dreamed again of the long dark with the shape too big to see all at once. It did not reach for me. It did not notice me, as far as I could tell, and that is somehow the worst part of the dream every single time. I woke up furious that something could be that close and that uninterested. I don't know what I wanted it to do instead. I don't want to think about what I wanted it to do instead."
+  order: 3
+  category: Listener
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Listener105
+  name: The Last Entry I'll Write Like This
+  content: "I'm done pretending the pressure is something to be managed until it stops. It isn't going to stop. I think I've known that since the first night. I'm not going to write 'I will report this to a Warden' at the bottom of this entry the way I have every other time, because I don't think that's true anymore, and I'm tired of lying to a logbook nobody reads but me."
+  order: 4
+  category: Listener
+  unlockHint: "Use a Codex Fragment"

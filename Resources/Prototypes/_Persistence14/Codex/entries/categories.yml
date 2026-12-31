@@ -4,28 +4,28 @@
   order: 0
 
 - type: codexCategory
-  id: Zenith
-  name: Solar Legion
+  id: Unaware
+  name: Unaware
   order: 2
 
 - type: codexCategory
-  id: Green
-  name: Nanotrasen
+  id: Suspicious
+  name: Suspicious
   order: 3
 
 - type: codexCategory
-  id: Precursor
-  name: Syndicate
+  id: Warden
+  name: Warden
   order: 4
 
 - type: codexCategory
-  id: Shadow
-  name: The Elders
+  id: Listener
+  name: Listener
   order: 5
 
 - type: codexCategory
-  id: Marine
-  name: UNMC Remnant
+  id: Devoted
+  name: Devoted
   order: 6
 
 - type: codexCategory

@@ -103,7 +103,7 @@
   id: MotiveSecretKnowledge
   description: "[color=green]You will unlock a Codex entry."
   codexEntries:
-    - Shadow102
+    - Listener102
 
 - type: backgroundEffect
   id: MotiveFriendship

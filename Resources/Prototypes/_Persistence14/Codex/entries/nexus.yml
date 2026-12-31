@@ -16,7 +16,7 @@
 - type: codexEntry
   id: EclipseStation102
   name: Eclipse Station
-  content: "Eclipse Station was one of the first installations built in the Nexus Space after the resolution of the 'AJAX Crisis'. \nAll five nations provided resources and labor towards the construction and initial staffing of the station. It is a fully functional trade station capable of generating Resonance, but it's primary function is a mystery to most."
+  content: "Eclipse Station was one of the first installations built in the Nexus Space after the resolution of the 'AJAX Crisis'. \nAll five nations provided resources and labor towards the construction and initial staffing of the station. It is a fully functional trade station capable of generating Resonance, though what exactly answers when that Resonance is drawn, and from where, is a question most crews have learned not to ask twice."
   order: 2
   category: Nexus
   unlockHint: "Spend some more time aboard Eclipse Station."

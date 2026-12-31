@@ -1,0 +1,47 @@
+- type: codexEntry
+  id: Unaware101
+  name: Scrawled in the Break Room
+  content: "Found scratched into the corner of a break room table near Cargo Bay 3, in at least four different handwritings: 'something's humming in the deep tanks again' / 'it's the recyclers lol' / 'its not the recyclers' / 'shut up and eat your sandwich'.\nMaintenance has sanded the table twice. The graffiti keeps coming back, in new handwriting, saying the same thing."
+  order: 0
+  category: Unaware
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Unaware102
+  name: Noise-Compliance Memo
+  content: "MEMORANDUM, Facilities Division: Personnel are reminded that loitering near Resonance Processing outside of scheduled maintenance windows is a Grade 2 noise-compliance violation, not a disciplinary matter. There is no cause for concern. Please direct any further questions to your shift supervisor, who will also tell you there is no cause for concern."
+  order: 1
+  category: Unaware
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Unaware103
+  name: Overheard on the Cargo Deck
+  content: "'My cousin worked Processing for a year, swears there's something old down there under the tanks, calls it the thing with no name.'\n'Everybody's cousin worked Processing for a year.'\n'I'm just saying.'\n'You're just saying nothing, same as everybody's cousin. Help me move this crate.'"
+  order: 2
+  category: Unaware
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Unaware104
+  name: A Rhyme From the Station Daycare
+  content: "Recorded by a bemused daycare worker, who says the children will not say where they learned it and only shrug when asked:\n'Down below where the engines hum,\nsomething's counting, one by one.\nDon't look down and don't ask why,\nit isn't hungry. Not yet. Bye!'\nThe worker has requested the rhyme be discontinued. The children have not stopped singing it."
+  order: 3
+  category: Unaware
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Unaware105
+  name: Lost and Found, Unclaimed
+  content: "A single torn journal page, turned in to Lost and Found with no name attached. It reads, in part: '...third night this week I've dreamed the same hallway, and the hallway doesn't exist anywhere on this station, and I keep walking toward the end of it anyway, and -' The page ends there. The clerk's note, stapled to the back, reads: 'Finder's remorse, probably. No further action.'"
+  order: 4
+  category: Unaware
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: ThresholdCandle
+  name: The Threshold Candle
+  content: "This candle was carried by colonists who fought something they called Void Entities in a string of old conflicts, including the crisis that gave this station's sector its name. A sliver of borrowed, half-understood power was bound into the wax to keep its flame from ever going out.\nIt was brought here, where it continues to burn, kept less because anyone is certain what it wards off than because no one wants to be the one who lets it go dark."
+  order: 5
+  category: Unaware
+  unlockHint: "Examine the Threshold Candle"

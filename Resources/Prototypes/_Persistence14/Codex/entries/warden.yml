@@ -1,0 +1,39 @@
+- type: codexEntry
+  id: Warden101
+  name: Containment Directive Seven
+  content: "DIRECTIVE 7 - RESONANCE OUTPUT, STANDING. If Processing output exceeds rated threshold for more than one shift cycle, the duty Warden will reduce draw to baseline before filing a report, not after. The Asset does not punish delay. It simply keeps whatever ground it is given. Do not give it ground."
+  order: 0
+  category: Warden
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Warden102
+  name: Induction Briefing, Redacted Copy
+  content: "Welcome to the Wardenship. You will not receive a satisfying account of what sits beneath Processing, because none of your predecessors ever wrote one; every file on record contradicts the last. Treat the uncertainty as part of the job, not a gap in your training. Your job was never to know what it is. Your job is to make sure it stays exactly as unconcerned with us as it has always been."
+  order: 1
+  category: Warden
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Warden103
+  name: Incident Report 114
+  content: "Subject reported auditory phenomena consistent with prior listener-track profiles [see Personnel Flag: Listener-adjacent] during a double shift in Processing. Subject was reassigned to surface-side duties pending review. Review found nothing conclusive. Recommend subject not be returned to Processing. No further action logged."
+  order: 2
+  category: Warden
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Warden104
+  name: Standing Order on Expansion
+  content: "Every Resonance-funded expansion of the charted sector boundary has been followed, within a season, by a measurable rise in the Asset's responsiveness to stimulus. Correlation, not proof - we do not have proof of anything about the Asset. But the Council keeps approving the expansions anyway, because the alternative is admitting we bought this station's growth with something we can't put back. Wardens are not consulted before each vote. We are only informed after."
+  order: 3
+  category: Warden
+  unlockHint: "Use a Codex Fragment"
+
+- type: codexEntry
+  id: Warden105
+  name: A Warden's Private Addendum
+  content: "Not for the official file. I have served eleven years and I no longer believe containment is a thing we are doing so much as a thing we are slowing down. That distinction used to keep me awake nights. It doesn't anymore, which worries me more than the thing beneath Processing ever has."
+  order: 4
+  category: Warden
+  unlockHint: "Use a Codex Fragment"
