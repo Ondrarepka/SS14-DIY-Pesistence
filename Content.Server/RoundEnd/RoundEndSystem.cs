@@ -121,6 +121,9 @@ namespace Content.Server.RoundEnd
 
         public bool CanCallOrRecall()
         {
+            if (_cfg.GetCVar(CCVars.UsePersistence))
+                return false;
+
             return _cooldownTokenSource == null && !CantRecall;
         }
 
