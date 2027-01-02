@@ -11,6 +11,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using System.Numerics;
 
 namespace Content.Server.Worldgen.Systems.Debris;
 
@@ -28,6 +29,7 @@ public sealed class SimpleFloorPlanPopulatorSystem : BaseWorldSystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly WorldControllerSystem _world = default!;
     [Dependency] private readonly ChunkOwnedEntitySystem _ownedEntity = default!;
+    [Dependency] private readonly DebrisFeaturePlacerSystem _debrisPlacer = default!;
 
     /// <inheritdoc />
     public override void Initialize()
@@ -38,6 +40,18 @@ public sealed class SimpleFloorPlanPopulatorSystem : BaseWorldSystem
     private void OnFloorPlanBuilt(EntityUid uid, SimpleFloorPlanPopulatorComponent component,
         LocalStructureLoadedEvent args)
     {
+        // Spawning a construction-capable entity (e.g. WallSolid, common wreck scenery) onto this grid makes
+        // ConstructionSystem.OnConstructionMapInit strip OwnedDebrisComponent from it as a side effect, even
+        // though nothing here is actual player construction. Capture ownership now and restore it below if
+        // that happens, so a wreck's own baked-in content can't disown it before a player ever arrives.
+        EntityUid? owningController = null;
+        var lastKey = default(Vector2);
+        if (TryComp<OwnedDebrisComponent>(uid, out var ownedDebrisBefore))
+        {
+            owningController = ownedDebrisBefore.OwningController;
+            lastKey = ownedDebrisBefore.LastKey;
+        }
+
         var placeables = new List<string?>(4);
         var grid = Comp<MapGridComponent>(uid);
         var enumerator = _map.GetAllTilesEnumerator(uid, grid);
@@ -67,6 +81,9 @@ public sealed class SimpleFloorPlanPopulatorSystem : BaseWorldSystem
                     gatherableCount++;
             }
         }
+
+        if (owningController is { } controller)
+            _debrisPlacer.RestoreOwnership(uid, controller, lastKey);
 
         // Spawn Mobs
         if (

@@ -119,6 +119,25 @@ public sealed class DebrisFeaturePlacerSystem : BaseWorldSystem
     }
 
     /// <summary>
+    ///     Re-establishes ownership of a debris grid that something else stripped OwnedDebrisComponent from as
+    ///     a side effect (e.g. ConstructionSystem disowning a scrap wreck just for populating a construction-
+    ///     capable entity like WallSolid onto it), not as a deliberate "this is no longer anonymous debris"
+    ///     decision. No-ops if the grid is already owned.
+    /// </summary>
+    public void RestoreOwnership(EntityUid debrisGrid, EntityUid owningController, Vector2 lastKey)
+    {
+        if (HasComp<OwnedDebrisComponent>(debrisGrid))
+            return;
+
+        var owned = AddComp<OwnedDebrisComponent>(debrisGrid);
+        owned.OwningController = owningController;
+        owned.LastKey = lastKey;
+
+        if (TryComp<DebrisFeaturePlacerControllerComponent>(owningController, out var placer))
+            placer.OwnedDebris[lastKey] = debrisGrid;
+    }
+
+    /// <summary>
     ///     Counts the ore entities anchored to the given grid - both GatherableComponent ones (gathered with
     ///     a tool) and OreVeinComponent ones (e.g. the Ironrock family, which drop ore on destruction instead).
     /// </summary>

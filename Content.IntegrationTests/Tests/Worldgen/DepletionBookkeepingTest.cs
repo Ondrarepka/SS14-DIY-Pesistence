@@ -29,6 +29,7 @@ public sealed class DepletionBookkeepingTest : GameTest
 
     private const string AsteroidConfigId = "DepletionBookkeepingTestConfig";
     private const string IronrockConfigId = "IronrockDepletionTestConfig";
+    private const string ScrapConfigId = "ScrapDepletionTestConfig";
 
     [TestPrototypes]
     private const string Prototypes = $$"""
@@ -56,6 +57,23 @@ public sealed class DepletionBookkeepingTest : GameTest
             - type: BiomeSelection
               biomes:
                 - IronrockOnlyTestBiome
+        - type: spaceBiome
+          id: ScrapOnlyTestBiome
+          priority: 0
+          noiseRanges: {}
+          chunkComponents:
+            - type: DebrisFeaturePlacerController
+              densityNoiseChannel: Density
+            - type: SimpleDebrisSelector
+              debrisTable:
+                - id: ScrapDebrisSmall
+        - type: worldgenConfig
+          id: {{ScrapConfigId}}
+          components:
+            - type: WorldController
+            - type: BiomeSelection
+              biomes:
+                - ScrapOnlyTestBiome
         """;
 
     [SidedDependency(Side.Server)]
@@ -422,6 +440,54 @@ public sealed class DepletionBookkeepingTest : GameTest
             }
 
             Assert.Fail("No chunk in the scanned 8x8 range produced any Ironrock debris content - check IronrockOnlyTestBiome's density channel.");
+        });
+    }
+
+    /// <summary>
+    ///     Scrap wrecks populate WallSolid (a construction-capable entity) on their Plating tiles at prob: 1.
+    ///     ConstructionSystem.OnConstructionMapInit strips OwnedDebrisComponent from any grid a construction-
+    ///     capable entity map-inits onto - meant to stop worldgen garbage-collecting a grid a player has built
+    ///     on, but it fires just as readily for a wreck's own baked-in scenery, before any player is involved.
+    /// </summary>
+    [Test]
+    public async Task PopulatingScrapWreck_DoesNotDisownTheDebrisGrid()
+    {
+        var server = Pair.Server;
+        var entMan = server.EntMan;
+        await Pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var config = server.ProtoMan.Index<WorldgenConfigPrototype>(ScrapConfigId);
+            config.Apply(TestMap!.MapUid, _serMan, entMan);
+
+            for (var x = 0; x < 8; x++)
+            {
+                for (var y = 0; y < 8; y++)
+                {
+                    var coords = new Vector2i(x, y);
+                    var chunkUid = LoadChunk(entMan, TestMap!.MapUid, coords);
+                    var debris = GetOwnedDebris(entMan, chunkUid);
+                    if (debris.Count == 0)
+                    {
+                        UnloadChunk(entMan, chunkUid, coords);
+                        continue;
+                    }
+
+                    PopulateDebris(entMan, debris);
+
+                    foreach (var grid in debris)
+                    {
+                        Assert.That(entMan.HasComponent<OwnedDebrisComponent>(grid), Is.True,
+                            $"Debris grid {grid} should still be owned after populating its scrap wreck " +
+                            "content - ConstructionSystem shouldn't disown it just for spawning WallSolid.");
+                    }
+
+                    return;
+                }
+            }
+
+            Assert.Fail("No chunk in the scanned 8x8 range produced any scrap debris - check ScrapOnlyTestBiome's density channel.");
         });
     }
 }
