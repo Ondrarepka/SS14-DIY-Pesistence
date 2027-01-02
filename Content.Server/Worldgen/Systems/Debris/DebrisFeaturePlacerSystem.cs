@@ -184,11 +184,15 @@ public sealed class DebrisFeaturePlacerSystem : BaseWorldSystem
         if (density == 0)
             return;
 
+        // `density` here is the minimum spacing the sampler packs points at, not a point count - scaling it
+        // down would pack debris *closer together* as a chunk depletes, the opposite of the intent. Keep the
+        // spacing untouched and instead thin the generated points themselves, below.
+        var oreKeepChance = 1f;
         if (_worldController.TryGetOreBaseline(chunkMap, chunk.Coordinates, out var baseline) && baseline > 0)
         {
             var remaining = _worldController.GetOreRemaining(chunkMap, chunk.Coordinates);
-            density *= remaining / (float)baseline;
-            if (density == 0)
+            oreKeepChance = Math.Clamp(remaining / (float)baseline, 0f, 1f);
+            if (oreKeepChance == 0f)
                 return;
         }
 
@@ -220,6 +224,9 @@ public sealed class DebrisFeaturePlacerSystem : BaseWorldSystem
 
             var pointDensity = _noiseIndex.Evaluate(uid, densityChannel, WorldGen.WorldToChunkCoords(point));
             if (pointDensity == 0 && component.DensityClip || _random.Prob(component.RandomCancellationChance))
+                continue;
+
+            if (oreKeepChance < 1f && !_random.Prob(oreKeepChance))
                 continue;
 
             if (HasCollisions(mapId, safetyBounds.Translated(point)))

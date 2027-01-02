@@ -6,10 +6,10 @@ using Robust.Shared.Console;
 namespace Content.IntegrationTests.Tests.Worldgen;
 
 [TestFixture]
-public sealed class AttachWorldgenCommandTest : GameTest
+public sealed class ApplyWorldgenConfigCommandTest : GameTest
 {
     [Test]
-    public async Task AttachWorldgen_AddsControllerAndBiomeSelectionToMap()
+    public async Task ApplyWorldgenConfig_AddsControllerAndBiomeSelectionToMap()
     {
         var server = Pair.Server;
         var consoleHost = server.ResolveDependency<IConsoleHost>();
@@ -17,7 +17,7 @@ public sealed class AttachWorldgenCommandTest : GameTest
 
         await server.WaitAssertion(() =>
         {
-            consoleHost.ExecuteCommand($"attachworldgen {TestMap!.MapId} Outpost");
+            consoleHost.ExecuteCommand($"applyworldgenconfig {TestMap!.MapId} Outpost");
 
             Assert.That(server.EntMan.HasComponent<WorldControllerComponent>(TestMap!.MapUid));
             Assert.That(server.EntMan.TryGetComponent<BiomeSelectionComponent>(TestMap!.MapUid, out var selection));
