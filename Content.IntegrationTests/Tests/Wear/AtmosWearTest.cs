@@ -17,11 +17,13 @@ using Robust.Shared.Utility;
 namespace Content.IntegrationTests.Tests.Wear;
 
 /// <summary>
-/// Exercises <see cref="GasVentPumpSystem"/>'s integration with the wear system: throughput feeds
-/// wear, a failed vent stops moving gas until repaired, and failure releases a burst of pipe gas.
+/// Exercises <see cref="GasVentPumpSystem"/> and <see cref="GasVentScrubberSystem"/>'s integration with
+/// the wear system: throughput feeds wear, a failed device stops moving gas until repaired, and vent
+/// failure releases a burst of pipe gas.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(GasVentPumpSystem))]
+[TestOf(typeof(GasVentScrubberSystem))]
 public sealed class AtmosWearTest : AtmosTest
 {
     protected override ResPath? TestMapPath => new("Maps/Test/Atmospherics/DeltaPressure/deltapressuretest.yml");
@@ -63,8 +65,8 @@ public sealed class AtmosWearTest : AtmosTest
             vent.PressureLockoutOverride = true;
             wear = SComp<WearComponent>(uid);
 
-            Assert.That(Server.System<NodeContainerSystem>().TryGetNode(uid, vent.Inlet, out PipeNode? p), Is.True);
-            pipe = p!;
+            Assert.That(Server.System<NodeContainerSystem>().TryGetNode(uid, vent.Inlet, out PipeNode p), Is.True);
+            pipe = p;
             pipe.Air.Clear();
             pipe.Air.Temperature = Atmospherics.T20C;
             if (pipeMoles > 0f)
@@ -75,6 +77,57 @@ public sealed class AtmosWearTest : AtmosTest
         });
 
         return new VentFixture(uid, vent, wear, pipe, environment);
+    }
+
+    private readonly record struct ScrubberFixture(
+        EntityUid Uid,
+        GasVentScrubberComponent Scrubber,
+        WearComponent Wear,
+        PipeNode Outlet,
+        GasMixture Environment);
+
+    /// <summary>
+    /// Spawns a real "GasVentScrubber" at the given tile and fills the *tile* (not the pipe — a
+    /// scrubber pulls gas from the environment into its outlet pipe) with <paramref name="environmentMoles"/>
+    /// moles of gas.
+    /// </summary>
+    private async Task<ScrubberFixture> SpawnScrubber(Vector2i pos, float environmentMoles)
+    {
+        EntityUid uid = default;
+        GasVentScrubberComponent scrubber = null!;
+        WearComponent wear = null!;
+        PipeNode outlet = null!;
+        GasMixture environment = null!;
+
+        await Server.WaitAssertion(() =>
+        {
+            var coords = new EntityCoordinates(MapData.Grid.Owner, pos.X, pos.Y);
+            uid = SSpawnAtPosition("GasVentScrubber", coords);
+
+            // No power network wired up here; force it powered so we're testing atmos/wear, not power.
+            SComp<ApcPowerReceiverComponent>(uid).Powered = true;
+
+            // Form the single-node pipe network and (re)join the atmos device loop synchronously,
+            // rather than waiting on real ticks for the queued node-group reflood to process.
+            Server.System<NodeGroupSystem>().ForceUpdate();
+            Server.System<AtmosDeviceSystem>().RejoinAtmosphere(SEntity<AtmosDeviceComponent>(uid));
+
+            scrubber = SComp<GasVentScrubberComponent>(uid);
+            wear = SComp<WearComponent>(uid);
+
+            Assert.That(Server.System<NodeContainerSystem>().TryGetNode(uid, scrubber.OutletName, out PipeNode p), Is.True);
+            outlet = p;
+            outlet.Air.Clear();
+            outlet.Air.Temperature = Atmospherics.T20C;
+
+            environment = SAtmos.GetTileMixture(MapData.Grid.Owner, MapData.MapUid, pos, true)!;
+            environment.Clear();
+            environment.Temperature = Atmospherics.T20C;
+            if (environmentMoles > 0f)
+                environment.AdjustMoles(Gas.Nitrogen, environmentMoles);
+        });
+
+        return new ScrubberFixture(uid, scrubber, wear, outlet, environment);
     }
 
     private void RunAtmosTick()
@@ -137,6 +190,48 @@ public sealed class AtmosWearTest : AtmosTest
             SEntMan.EventBus.RaiseLocalEvent(fixture.Uid, ref failure);
 
             Assert.That(fixture.Environment.TotalMoles, Is.GreaterThan(environmentMolesBefore));
+        });
+    }
+
+    [Test]
+    public async Task HighThroughputScrubber_WearsFasterThanLowThroughputOne()
+    {
+        var high = await SpawnScrubber(new Vector2i(1, 0), environmentMoles: 1000f);
+        var low = await SpawnScrubber(new Vector2i(4, 0), environmentMoles: 0f);
+
+        await Server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < 5; i++)
+                RunAtmosTick();
+
+            Assert.That(high.Wear.Wear, Is.GreaterThan(low.Wear.Wear));
+            Assert.That(low.Wear.Wear, Is.EqualTo(0f));
+        });
+    }
+
+    [Test]
+    public async Task FailedScrubber_StopsScrubbingUntilRepaired()
+    {
+        var fixture = await SpawnScrubber(new Vector2i(1, 0), environmentMoles: 1000f);
+
+        await Server.WaitAssertion(() =>
+        {
+            fixture.Wear.IsFailed = true;
+
+            var outletMolesBefore = fixture.Outlet.Air.TotalMoles;
+            var environmentMolesBefore = fixture.Environment.TotalMoles;
+
+            RunAtmosTick();
+
+            Assert.That(fixture.Outlet.Air.TotalMoles, Is.EqualTo(outletMolesBefore));
+            Assert.That(fixture.Environment.TotalMoles, Is.EqualTo(environmentMolesBefore));
+
+            // Simulate a completed repair (WearSystem clears IsFailed before raising the repaired event).
+            fixture.Wear.IsFailed = false;
+
+            RunAtmosTick();
+
+            Assert.That(fixture.Outlet.Air.TotalMoles, Is.GreaterThan(outletMolesBefore));
         });
     }
 }
