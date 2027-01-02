@@ -184,6 +184,14 @@ public sealed class DebrisFeaturePlacerSystem : BaseWorldSystem
         if (density == 0)
             return;
 
+        if (_worldController.TryGetOreBaseline(chunkMap, chunk.Coordinates, out var baseline) && baseline > 0)
+        {
+            var remaining = _worldController.GetOreRemaining(chunkMap, chunk.Coordinates);
+            density *= remaining / (float)baseline;
+            if (density == 0)
+                return;
+        }
+
         List<Vector2>? points = null;
 
         // If we've been loaded before, reuse the same coordinates.

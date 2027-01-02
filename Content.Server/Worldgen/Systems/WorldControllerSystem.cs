@@ -356,6 +356,29 @@ public sealed class WorldControllerSystem : EntitySystem
     }
 
     /// <summary>
+    ///     Gets the total number of gatherable ore entities ever spawned in the given chunk, across every
+    ///     load. Returns false if the chunk has never had any ore baseline recorded.
+    /// </summary>
+    public bool TryGetOreBaseline(EntityUid map, Vector2i coords, out int baseline, WorldControllerComponent? controller = null)
+    {
+        baseline = 0;
+        return Resolve(map, ref controller, logMissing: false)
+            && controller.ChunkOreBaseline.TryGetValue(coords, out baseline);
+    }
+
+    /// <summary>
+    ///     Gets the number of gatherable ore entities still standing in the given chunk, summed across every
+    ///     unload of that chunk. Returns 0 if the chunk has never been unloaded with ore recorded.
+    /// </summary>
+    public int GetOreRemaining(EntityUid map, Vector2i coords, WorldControllerComponent? controller = null)
+    {
+        if (!Resolve(map, ref controller, logMissing: false))
+            return 0;
+
+        return controller.ChunkOreRemaining.GetValueOrDefault(coords);
+    }
+
+    /// <summary>
     ///     Constructs a new chunk entity, attaching it to the map.
     /// </summary>
     /// <param name="chunkCoords">The coordinates the new chunk should be initialized for.</param>
