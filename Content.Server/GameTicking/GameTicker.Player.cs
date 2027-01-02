@@ -37,10 +37,9 @@ namespace Content.Server.GameTicking
             {
                 if (mind.CharacterName != null)
                     charactername = mind.CharacterName;
-                if (mind.OwnedEntity != null && mind.OwnedEntity != EntityUid.Invalid) body = mind.OwnedEntity;
+                if (mind.CurrentEntity != null && mind.CurrentEntity != EntityUid.Invalid) body = mind.CurrentEntity;
 
-
-                else if (mind.CurrentEntity != null && mind.CurrentEntity != EntityUid.Invalid) body = mind.CurrentEntity;
+                else if (mind.OwnedEntity != null && mind.OwnedEntity != EntityUid.Invalid) body = mind.OwnedEntity;
 
                 else mindId = null;
             }
@@ -48,11 +47,10 @@ namespace Content.Server.GameTicking
             {
                 PlayerJoinGame(session, true);
                 var station = EntityUid.Invalid;
-                //   _mind.SetUserId((EntityUid)mindId!, session.UserId, mind);
-                _mind.WipeMind(body);
-                var newMind = _mind.CreateMind(session.UserId, mind!.CharacterName);
-                _mind.SetUserId(newMind, session.UserId);
-                _mind.TransferTo(newMind, body);
+                // Reuse the existing mind instead of creating a new one: creating a fresh mind every
+                // reconnect orphans the old one, and since this persistent round never resets/cleans up
+                // minds, the orphans pile up and can steal the UserId link on the next server restart.
+                _mind.TransferTo(mindId!.Value, body);
                 _playerManager.SetAttachedEntity(session, body, true);
                 // We raise this event directed to the mob, but also broadcast it so game rules can do something now.
                 PlayersJoinedRoundNormally++;
@@ -77,10 +75,9 @@ namespace Content.Server.GameTicking
             }
             if (mind != null)
             {
-                if (mind.OwnedEntity != null && mind.OwnedEntity != EntityUid.Invalid) body = mind.OwnedEntity;
+                if (mind.CurrentEntity != null && mind.CurrentEntity != EntityUid.Invalid) body = mind.CurrentEntity;
 
-
-                else if (mind.CurrentEntity != null && mind.CurrentEntity != EntityUid.Invalid) body = mind.CurrentEntity;
+                else if (mind.OwnedEntity != null && mind.OwnedEntity != EntityUid.Invalid) body = mind.OwnedEntity;
 
                 else mindId = null;
             }
@@ -92,10 +89,8 @@ namespace Content.Server.GameTicking
                     data.Mind = mindId;
                     session.Data.ContentDataUncast = data;
                 }
-                //   _mind.SetUserId((EntityUid)mindId!, session.UserId, mind);
-                var newMind = _mind.CreateMind(session.UserId, mind!.CharacterName);
-                _mind.SetUserId(newMind, session.UserId);
-                _mind.TransferTo(newMind, body);
+                // Reuse the existing mind instead of creating a new one (see TryRejoin for why).
+                _mind.TransferTo(mindId!.Value, body);
                 _playerManager.SetAttachedEntity(session, body, true);
             }
 
