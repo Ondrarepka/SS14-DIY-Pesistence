@@ -334,6 +334,28 @@ public sealed class WorldControllerSystem : EntitySystem
     }
 
     /// <summary>
+    ///     Accumulates into the map's per-chunk ore baseline count (the total ever spawned in that chunk).
+    /// </summary>
+    public void AddOreBaseline(EntityUid map, Vector2i coords, int amount, WorldControllerComponent? controller = null)
+    {
+        if (amount == 0 || !Resolve(map, ref controller, logMissing: false))
+            return;
+
+        controller.ChunkOreBaseline[coords] = controller.ChunkOreBaseline.GetValueOrDefault(coords) + amount;
+    }
+
+    /// <summary>
+    ///     Accumulates into the map's per-chunk remaining ore count (summed across every unload of that chunk).
+    /// </summary>
+    public void AddOreRemaining(EntityUid map, Vector2i coords, int amount, WorldControllerComponent? controller = null)
+    {
+        if (amount == 0 || !Resolve(map, ref controller, logMissing: false))
+            return;
+
+        controller.ChunkOreRemaining[coords] = controller.ChunkOreRemaining.GetValueOrDefault(coords) + amount;
+    }
+
+    /// <summary>
     ///     Constructs a new chunk entity, attaching it to the map.
     /// </summary>
     /// <param name="chunkCoords">The coordinates the new chunk should be initialized for.</param>

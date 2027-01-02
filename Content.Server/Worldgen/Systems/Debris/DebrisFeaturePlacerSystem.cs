@@ -1,6 +1,8 @@
 using Content.Server.Worldgen.Components;
 using Content.Server.Worldgen.Components.Debris;
+using Content.Server.Worldgen.Systems;
 using Content.Server.Worldgen.Tools;
+using Content.Shared.Gatherable.Components;
 using JetBrains.Annotations;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
@@ -23,6 +25,8 @@ public sealed class DebrisFeaturePlacerSystem : BaseWorldSystem
     [Dependency] private readonly ILogManager _logManager = default!;
     [Dependency] private readonly SharedMapSystem _mapManager = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly WorldControllerSystem _worldController = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -94,11 +98,33 @@ public sealed class DebrisFeaturePlacerSystem : BaseWorldSystem
     private void OnChunkUnloaded(EntityUid uid, DebrisFeaturePlacerControllerComponent component,
         ref WorldChunkUnloadedEvent args)
     {
+        if (TryComp<WorldChunkComponent>(uid, out var chunk))
+        {
+            var remaining = 0;
+            foreach (var debris in component.OwnedDebris)
+            {
+                if (debris.Value is { } debrisUid && Exists(debrisUid))
+                    remaining += CountGatherableChildren(debrisUid);
+            }
+
+            _worldController.AddOreRemaining(chunk.Map, args.Coords, remaining);
+        }
+
         // Remove all debris
         foreach (var debris in component.OwnedDebris)
             QueueDel(debris.Value);
 
         component.DoSpawns = true;
+    }
+
+    /// <summary>
+    ///     Counts the gatherable ore entities anchored to the given grid.
+    /// </summary>
+    private int CountGatherableChildren(EntityUid grid)
+    {
+        var set = new HashSet<Entity<GatherableComponent>>();
+        _lookup.GetGridEntities(grid, set);
+        return set.Count;
     }
 
     /// <summary>

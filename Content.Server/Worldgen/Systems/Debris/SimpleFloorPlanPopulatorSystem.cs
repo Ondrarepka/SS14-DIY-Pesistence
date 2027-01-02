@@ -2,6 +2,7 @@ using Content.Server.Worldgen.Components;
 using Content.Server.Worldgen.Components.Debris;
 using Content.Server.Worldgen.Systems.Biomes;
 using Content.Shared.EntityTable;
+using Content.Shared.Gatherable.Components;
 using Content.Shared.Maps;
 using Content.Shared.Mind.Components;
 using Robust.Shared.Map;
@@ -39,6 +40,7 @@ public sealed class SimpleFloorPlanPopulatorSystem : BaseWorldSystem
         var placeables = new List<string?>(4);
         var grid = Comp<MapGridComponent>(uid);
         var enumerator = _map.GetAllTilesEnumerator(uid, grid);
+        var gatherableCount = 0;
         while (enumerator.MoveNext(out var tile))
         {
             var coords = _map.GridTileToLocal(uid, grid, tile.Value.GridIndices);
@@ -57,14 +59,19 @@ public sealed class SimpleFloorPlanPopulatorSystem : BaseWorldSystem
                 var spawned = Spawn(proto, coords);
                 if (HasComp<MindContainerComponent>(spawned))
                     _ownedEntity.BeginTrackingEntity(spawned);
+                if (HasComp<GatherableComponent>(spawned))
+                    gatherableCount++;
             }
         }
 
         // Spawn Mobs
         if (
-            !TryComp<OwnedDebrisComponent>(uid, out var _)
+            !TryComp<OwnedDebrisComponent>(uid, out var ownedDebris)
         )
             return;
+
+        if (gatherableCount > 0 && TryComp<WorldChunkComponent>(ownedDebris.OwningController, out var chunk))
+            _world.AddOreBaseline(chunk.Map, chunk.Coordinates, gatherableCount);
 
         var map = _transform.GetMap(uid);
         if (map == null)
