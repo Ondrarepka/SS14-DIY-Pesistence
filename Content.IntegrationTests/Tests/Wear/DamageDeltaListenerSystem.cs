@@ -1,4 +1,5 @@
 #nullable enable annotations
+using System.Collections.Generic;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Robust.Shared.GameObjects;
@@ -23,6 +24,12 @@ public sealed class DamageDeltaListenerSystem : EntitySystem
 {
     public DamageSpecifier? LastDamage;
 
+    /// <summary>
+    /// Every <see cref="DamageSpyComponent"/> entity that has seen at least one <see cref="DamageDealtEvent"/>,
+    /// for asserting that damage was (or wasn't) dealt to a specific entity rather than just "someone".
+    /// </summary>
+    public readonly HashSet<EntityUid> DamagedEntities = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -32,5 +39,6 @@ public sealed class DamageDeltaListenerSystem : EntitySystem
     private void OnDamageDealt(EntityUid uid, DamageSpyComponent component, ref DamageDealtEvent args)
     {
         LastDamage = args.Damage;
+        DamagedEntities.Add(uid);
     }
 }

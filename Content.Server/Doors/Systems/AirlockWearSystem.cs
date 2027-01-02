@@ -1,13 +1,8 @@
 using Content.Server.Wear.Components;
 using Content.Server.Wear.Systems;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.Damage.Systems;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Doors.Systems;
 
@@ -18,11 +13,7 @@ namespace Content.Server.Doors.Systems;
 public sealed partial class AirlockWearSystem : EntitySystem
 {
     [Dependency] private WearSystem _wear = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
 
-    private const float WearPerCyclePulse = 0.01f;
     private const float FailureShockRange = 1f;
     private const float FailureShockDamage = 5f;
     private const string FailureShockDamageType = "Shock";
@@ -42,7 +33,15 @@ public sealed partial class AirlockWearSystem : EntitySystem
 
     private void OnDoorStateChanged(Entity<WearComponent> ent, ref DoorStateChangedEvent args)
     {
-        _wear.AddWear(ent, loadFraction: 1f, frameTime: WearPerCyclePulse / ent.Comp.WearPerLoadPerSecond, ent.Comp);
+        // DoorStateChangedEvent fires for Opening/Open/Closing/Closed - only pulse once per cycle, on
+        // the transition that starts it (final review finding I5). Use the flat-amount pulse (not
+        // AddWear's load/time product) to avoid the NaN risk of faking a frameTime via division, and to
+        // read the per-cycle rate from WearComponent itself rather than a separate undocumented
+        // constant (final review finding M11).
+        if (args.State != DoorState.Opening)
+            return;
+
+        _wear.AddWearPulse(ent, ent.Comp.WearPerDoorCycle, ent.Comp);
     }
 
     private void OnBeforeDoorOpened(Entity<WearComponent> ent, ref BeforeDoorOpenedEvent args)
@@ -53,11 +52,6 @@ public sealed partial class AirlockWearSystem : EntitySystem
 
     private void OnWearFailure(Entity<AirlockComponent> ent, ref MachineWearFailureEvent args)
     {
-        var damage = new DamageSpecifier(_proto.Index<DamageTypePrototype>(FailureShockDamageType), FailureShockDamage);
-        var nearby = _lookup.GetEntitiesInRange<DamageableComponent>(Transform(ent).Coordinates, FailureShockRange);
-        foreach (var victim in nearby)
-        {
-            _damageable.TryChangeDamage(victim.Owner, damage);
-        }
+        _wear.ShockNearbyCrew(ent, FailureShockRange, FailureShockDamage, FailureShockDamageType);
     }
 }

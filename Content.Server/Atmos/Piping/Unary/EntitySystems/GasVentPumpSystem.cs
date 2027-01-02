@@ -164,8 +164,12 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
-                _wear.AddWear(uid, Math.Clamp(transferMoles / MaxWearLoadMoles, 0f, 1f), timeDelta, wear);
-                _atmosphereSystem.Merge(environment, pipe.Air.Remove(transferMoles));
+                // Credit wear from what actually moved, not the requested amount - Remove() clamps to
+                // what's actually available, so the two can differ (final review finding M10, same
+                // class of bug as the GasVentScrubberSystem fix for C1).
+                var moved = pipe.Air.Remove(transferMoles);
+                _wear.AddWear(uid, Math.Clamp(moved.TotalMoles / MaxWearLoadMoles, 0f, 1f), timeDelta, wear);
+                _atmosphereSystem.Merge(environment, moved);
             }
             else if (vent.PumpDirection == VentPumpDirection.Siphoning && environment.Pressure > 0)
             {
@@ -195,8 +199,9 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
-                _wear.AddWear(uid, Math.Clamp(transferMoles / MaxWearLoadMoles, 0f, 1f), timeDelta, wear);
-                _atmosphereSystem.Merge(pipe.Air, environment.Remove(transferMoles));
+                var moved = environment.Remove(transferMoles);
+                _wear.AddWear(uid, Math.Clamp(moved.TotalMoles / MaxWearLoadMoles, 0f, 1f), timeDelta, wear);
+                _atmosphereSystem.Merge(pipe.Air, moved);
             }
         }
 

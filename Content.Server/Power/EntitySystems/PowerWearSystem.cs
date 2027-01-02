@@ -1,12 +1,7 @@
 using Content.Server.Power.Components;
 using Content.Server.Wear.Components;
 using Content.Server.Wear.Systems;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.Damage.Systems;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Power.EntitySystems;
 
@@ -18,9 +13,6 @@ namespace Content.Server.Power.EntitySystems;
 public sealed partial class PowerWearSystem : EntitySystem
 {
     [Dependency] private WearSystem _wear = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
 
     private const float FailureShockRange = 1f;
     private const float FailureShockDamage = 5f;
@@ -41,6 +33,20 @@ public sealed partial class PowerWearSystem : EntitySystem
         var query = EntityQueryEnumerator<WearComponent, PowerNetworkBatteryComponent>();
         while (query.MoveNext(out var uid, out var wear, out var battery))
         {
+            if (wear.IsFailed)
+            {
+                // Re-enforce every tick while failed (final review finding C2): other systems
+                // (ApcSystem's breaker toggle, BatteryInterfaceSystem's output breaker, and
+                // PowerGridCheckRule's end-of-event restoration pass) can otherwise switch a failed
+                // machine back on for free, after which it never wears or fails again.
+                battery.CanDischarge = false;
+
+                if (TryComp<ApcComponent>(uid, out var apc))
+                    apc.MainBreakerEnabled = false;
+
+                continue;
+            }
+
             var load = battery.MaxSupply > 0f ? battery.CurrentSupply / battery.MaxSupply : 0f;
             _wear.AddWear(uid, load, frameTime, wear);
         }
@@ -53,16 +59,16 @@ public sealed partial class PowerWearSystem : EntitySystem
         if (TryComp<ApcComponent>(ent, out var apc))
             apc.MainBreakerEnabled = false;
 
-        var damage = new DamageSpecifier(_proto.Index<DamageTypePrototype>(FailureShockDamageType), FailureShockDamage);
-        var nearby = _lookup.GetEntitiesInRange<DamageableComponent>(Transform(ent).Coordinates, FailureShockRange);
-        foreach (var victim in nearby)
-        {
-            _damageable.TryChangeDamage(victim.Owner, damage);
-        }
+        _wear.ShockNearbyCrew(ent, FailureShockRange, FailureShockDamage, FailureShockDamageType);
     }
 
     private void OnWearRepaired(Entity<PowerNetworkBatteryComponent> ent, ref MachineWearRepairedEvent args)
     {
+        // Only restore power if the repair actually cleared a failure - don't re-energize a battery
+        // the player deliberately switched off themselves (final review finding I8).
+        if (!args.WasFailed)
+            return;
+
         ent.Comp.CanDischarge = true;
 
         if (TryComp<ApcComponent>(ent, out var apc))

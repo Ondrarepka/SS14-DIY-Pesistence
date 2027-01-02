@@ -192,4 +192,66 @@ public sealed class WearRepairTest : GameTest
             Assert.That(comp.Wear, Is.EqualTo(0f));
         });
     }
+
+    [Test]
+    public async Task NonRepairTool_OnWornMachine_DoesNotHandleInteraction()
+    {
+        // Final review finding I6: using any non-repair-tool item (screwdriver, crowbar, ID, ...) on a
+        // worn machine must not be treated as a repair attempt at all - it shouldn't claim the
+        // interaction (which would otherwise block other systems from handling the same click) or
+        // touch wear.
+        await Server.WaitAssertion(() =>
+        {
+            var hands = Server.System<SharedHandsSystem>();
+            var user = SSpawn(null);
+            SEntMan.EnsureComponent<HandsComponent>(user);
+            hands.AddHand(user, "left", HandLocation.Left);
+            var screwdriver = SSpawn("Screwdriver");
+            Assert.That(hands.TryPickupAnyHand(user, screwdriver));
+
+            var machine = SSpawn(null);
+            var comp = SEntMan.AddComponent<WearComponent>(machine);
+            comp.Wear = 0.5f;
+
+            var ev = new InteractUsingEvent(user, screwdriver, machine, SEntMan.GetComponent<TransformComponent>(machine).Coordinates);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ev);
+
+            Assert.That(ev.Handled, Is.False);
+            Assert.That(comp.Wear, Is.EqualTo(0.5f));
+        });
+    }
+
+    [Test]
+    public async Task WelderOnWornWeldableMachine_RepairsInsteadOfWelding()
+    {
+        // Final review finding I7: WearSystem's repair handler and WeldableSystem's weld handler both
+        // subscribe to InteractUsingEvent on a shared tool (the welder), with no declared order between
+        // them that would otherwise be purely incidental. Assert the declared order (repair first)
+        // actually holds: a welder click on a worn, weldable machine repairs it instead of welding it.
+        EntityUid machine = default;
+        WearComponent comp = null!;
+        WeldableComponent weldable = null!;
+
+        await Server.WaitAssertion(() =>
+        {
+            var user = SetUpUserWithWelderAndSteel(steelCount: 5);
+
+            machine = SSpawn(null);
+            comp = SEntMan.AddComponent<WearComponent>(machine);
+            comp.Wear = 0.5f;
+            comp.RepairDoAfterDelay = 0.1f;
+            weldable = SEntMan.AddComponent<WeldableComponent>(machine);
+
+            Assert.That(RaiseWelderInteraction(user, machine), Is.True, "Expected the repair interaction to claim the welder click.");
+            Assert.That(weldable.IsWelded, Is.False);
+        });
+
+        await Server.WaitRunTicks(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(comp.Wear, Is.EqualTo(0f));
+            Assert.That(weldable.IsWelded, Is.False);
+        });
+    }
 }

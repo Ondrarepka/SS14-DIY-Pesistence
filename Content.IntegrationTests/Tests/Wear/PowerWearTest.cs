@@ -4,6 +4,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Wear.Components;
 using Content.Server.Wear.Systems;
 using Content.Shared.Damage.Components;
+using Content.Shared.Mobs.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -89,10 +90,32 @@ public sealed class PowerWearTest : GameTest
 
             Assert.That(battery.CanDischarge, Is.False);
 
-            var repaired = new MachineWearRepairedEvent(uid);
+            var repaired = new MachineWearRepairedEvent(uid, WasFailed: true);
             SEntMan.EventBus.RaiseLocalEvent(uid, ref repaired);
 
             Assert.That(battery.CanDischarge, Is.True);
+        });
+    }
+
+    [Test]
+    public async Task RepairingAMachineThatWasNeverFailed_DoesNotReEnergizeADeliberatelyOffBreaker()
+    {
+        // Final review finding I8: repair is allowed at any wear level, not just on a failed machine, so
+        // repairing a machine the player deliberately switched off themselves (breaker open, not due to
+        // failure) must not unconditionally restore it.
+        var map = await Pair.CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var uid = SEntMan.SpawnAttachedTo(null, map.GridCoords);
+            SEntMan.AddComponent<WearComponent>(uid);
+            var battery = SEntMan.AddComponent<PowerNetworkBatteryComponent>(uid);
+            battery.CanDischarge = false; // deliberately switched off, never failed
+
+            var repaired = new MachineWearRepairedEvent(uid, WasFailed: false);
+            SEntMan.EventBus.RaiseLocalEvent(uid, ref repaired);
+
+            Assert.That(battery.CanDischarge, Is.False);
         });
     }
 
@@ -114,7 +137,7 @@ public sealed class PowerWearTest : GameTest
 
             Assert.That(apc.MainBreakerEnabled, Is.False);
 
-            var repaired = new MachineWearRepairedEvent(uid);
+            var repaired = new MachineWearRepairedEvent(uid, WasFailed: true);
             SEntMan.EventBus.RaiseLocalEvent(uid, ref repaired);
 
             Assert.That(apc.MainBreakerEnabled, Is.True);
@@ -122,29 +145,40 @@ public sealed class PowerWearTest : GameTest
     }
 
     [Test]
-    public async Task OnFailure_NearbyDamageableEntityTakesShockDamage()
+    public async Task OnFailure_NearbyCrewTakesShockDamage_ButNotTheBatteryItselfOrNearbyStructures()
     {
+        // Final review finding I9: BaseAPC carries InjurableComponent via StructuralInorganic, so the
+        // shock-on-failure consequence must target living crew (MobStateComponent) specifically - never
+        // any damageable entity in range, or repeated failures would eventually destroy the battery
+        // itself (observed in testing: by the 9th failure) or nearby structures.
         var map = await Pair.CreateTestMap();
         var listener = Server.System<DamageDeltaListenerSystem>();
         listener.LastDamage = null;
+        listener.DamagedEntities.Clear();
 
         await Server.WaitAssertion(() =>
         {
             var uid = SEntMan.SpawnAttachedTo(null, map.GridCoords);
             SEntMan.AddComponent<WearComponent>(uid);
             SEntMan.AddComponent<PowerNetworkBatteryComponent>(uid);
+            SEntMan.AddComponent<DamageableComponent>(uid);
+            SEntMan.AddComponent<InjurableComponent>(uid);
+            SEntMan.AddComponent<DamageSpyComponent>(uid);
 
-            var dummyCoords = new EntityCoordinates(map.GridCoords.EntityId, 0.5f, 0f);
-            var dummy = SEntMan.SpawnAttachedTo(null, dummyCoords);
-            SEntMan.AddComponent<DamageableComponent>(dummy);
-            SEntMan.AddComponent<InjurableComponent>(dummy);
-            SEntMan.AddComponent<DamageSpyComponent>(dummy);
+            var crewCoords = new EntityCoordinates(map.GridCoords.EntityId, 0.5f, 0f);
+            var crew = SEntMan.SpawnAttachedTo(null, crewCoords);
+            SEntMan.AddComponent<DamageableComponent>(crew);
+            SEntMan.AddComponent<InjurableComponent>(crew);
+            SEntMan.AddComponent<MobStateComponent>(crew);
+            SEntMan.AddComponent<DamageSpyComponent>(crew);
 
             var failure = new MachineWearFailureEvent(uid);
             SEntMan.EventBus.RaiseLocalEvent(uid, ref failure);
 
             Assert.That(listener.LastDamage, Is.Not.Null);
             Assert.That(listener.LastDamage!.DamageDict["Shock"].Float(), Is.EqualTo(5f).Within(0.01f));
+            Assert.That(listener.DamagedEntities, Does.Contain(crew));
+            Assert.That(listener.DamagedEntities, Does.Not.Contain(uid));
         });
     }
 }

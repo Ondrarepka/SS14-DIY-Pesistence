@@ -117,7 +117,10 @@ public sealed class WearAccumulationTest : GameTest
             comp.IsFailed = false;
         });
 
-        await server.WaitRunTicks(1);
+        // Final review finding C3: the first tick after crossing the telegraph floor only arms the
+        // failure-check timer (and fires a guaranteed spark) - it never rolls for failure on that same
+        // tick. The roll itself happens on a later tick, once CurTime has advanced past NextFailureCheck.
+        await server.WaitRunTicks(2);
 
         await server.WaitAssertion(() =>
         {
@@ -179,6 +182,7 @@ public sealed class WearAccumulationTest : GameTest
             var uid = entMan.SpawnAttachedTo(null, map.GridCoords);
             var comp = entMan.AddComponent<WearComponent>(uid);
             comp.Wear = 0.42f;
+            comp.IsFailed = true;
 
             resManager.UserData.CreateDir(mapPath.Directory);
             Assert.That(mapLoader.TrySaveMap(mapId, mapPath));
@@ -208,6 +212,7 @@ public sealed class WearAccumulationTest : GameTest
 
                     found = true;
                     Assert.That(wear.Wear, Is.EqualTo(0.42f));
+                    Assert.That(wear.IsFailed, Is.True);
                 }
             }
 

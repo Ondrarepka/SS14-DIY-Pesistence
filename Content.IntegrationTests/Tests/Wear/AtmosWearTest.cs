@@ -9,6 +9,7 @@ using Content.Server.Wear.Components;
 using Content.Server.Wear.Systems;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.Piping.Unary.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -178,6 +179,37 @@ public sealed class AtmosWearTest : AtmosTest
     }
 
     [Test]
+    public async Task PumpRequestingMoreThanAvailable_OnlyCreditsWearForMolesActuallyMoved()
+    {
+        // Final review finding M10 (same class of bug as scrubber finding C1): GasMixture.Remove()
+        // silently clamps to what's actually available, so the pump must credit wear from gas actually
+        // moved, not the larger amount it requested. Disabling the external-pressure-bound check (which
+        // would otherwise clamp the request to what the environment can safely supply) lets the request
+        // wildly exceed the environment's real, tiny supply.
+        var fixture = await SpawnVent(new Vector2i(1, 0), pipeMoles: 0f);
+
+        await Server.WaitAssertion(() =>
+        {
+            fixture.Vent.PumpDirection = VentPumpDirection.Siphoning;
+            fixture.Vent.PressureChecks = VentPressureBound.InternalBound;
+            fixture.Vent.InternalPressureBound = 1000f;
+            fixture.Vent.TargetPressureChange = 1_000_000f;
+            fixture.Wear.WearPerLoadPerSecond = 1f; // make the load fraction directly observable in one tick
+
+            // Only a trickle of gas actually available to siphon - far less than the pump's demanded transfer.
+            fixture.Environment.AdjustMoles(Gas.Nitrogen, 1f);
+
+            RunAtmosTick();
+
+            // Nearly everything available moved into the pipe...
+            Assert.That(fixture.Pipe.Air.TotalMoles, Is.EqualTo(1f).Within(0.05f));
+            // ...but wear must reflect that tiny actual transfer, not the much larger requested one (which
+            // would have pegged the load fraction at 1.0 and produced far more wear in a single tick).
+            Assert.That(fixture.Wear.Wear, Is.LessThan(0.1f));
+        });
+    }
+
+    [Test]
     public async Task OnFailure_VentReleasesGasBurstIntoEnvironment()
     {
         var fixture = await SpawnVent(new Vector2i(1, 0), pipeMoles: 1000f);
@@ -232,6 +264,28 @@ public sealed class AtmosWearTest : AtmosTest
             RunAtmosTick();
 
             Assert.That(fixture.Outlet.Air.TotalMoles, Is.GreaterThan(outletMolesBefore));
+        });
+    }
+
+    [Test]
+    public async Task CleanAir_ScrubberAccumulatesNoWear()
+    {
+        // Final review finding C1: a scrubber must only wear from gas it actually filters into its
+        // outlet, not the raw tile sample it draws. Ordinary station air is ~79% N2 (deliberately just
+        // under the scrubber's 80% filter-limit threshold, so normal breathing mix is never scrubbed)
+        // and ~21% O2, neither of which the default filter set removes, so a scrubber sitting over
+        // clean air should accumulate ~zero wear no matter how many updates run.
+        var fixture = await SpawnScrubber(new Vector2i(1, 0), environmentMoles: 0f);
+
+        await Server.WaitAssertion(() =>
+        {
+            fixture.Environment.AdjustMoles(Gas.Nitrogen, 82.1f);
+            fixture.Environment.AdjustMoles(Gas.Oxygen, 21.8f);
+
+            for (var i = 0; i < 300; i++)
+                RunAtmosTick();
+
+            Assert.That(fixture.Wear.Wear, Is.EqualTo(0f).Within(0.0001f));
         });
     }
 

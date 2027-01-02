@@ -41,7 +41,14 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
         [Dependency] private PowerReceiverSystem _powerReceiverSystem = default!;
         [Dependency] private WearSystem _wear = default!;
 
-        private const float MaxWearLoadMoles = 50f;
+        // How many moles actually filtered into the outlet pipe in one update counts as "full load" for
+        // wear purposes. Lowered from the original 50f (final review finding C1): now that wear is
+        // credited from the outlet pipe's actual gain (not the raw tile sample drawn, most of which is
+        // unfiltered gas merged straight back - see Scrub() below), realistic sustained heavy filtering
+        // (e.g. a tile saturated with a filtered gas) moves on the order of a few moles per update, not
+        // tens, so 50f would never be reachable and a genuinely overloaded scrubber would show near-zero
+        // wear.
+        private const float MaxWearLoadMoles = 5f;
 
         public override void Initialize()
         {
@@ -115,21 +122,26 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             AtmosDeviceEnabledEvent args) => UpdateState(uid, component);
 
         /// <summary>
-        /// Scrubs a tile and returns how many moles were actually drawn from it, for wear purposes.
+        /// Scrubs a tile and returns how many moles were actually credited to the outlet pipe by it, for
+        /// wear purposes. This is the outlet's TotalMoles gain, not the raw tile sample drawn - most of
+        /// a Scrubbing-mode draw is unfiltered gas merged straight back into the tile and represents no
+        /// real work done by the machine (final review finding C1).
         /// </summary>
         private float Scrub(float timeDelta, GasVentScrubberComponent scrubber, GasMixture? tile, PipeNode outlet)
         {
             if (tile == null)
                 return 0f;
 
-            var ratio = MathF.Min(1f, timeDelta * scrubber.TransferRate * _atmosphereSystem.PumpSpeedup() / tile.Volume);
-            var transferMoles = tile.TotalMoles * ratio;
+            var outletMolesBefore = outlet.Air.TotalMoles;
 
             var scrubbed = Scrub(timeDelta, scrubber.TransferRate * _atmosphereSystem.PumpSpeedup(), scrubber.PumpDirection, scrubber.FilterGases, scrubber.FilterGasLimits, tile, outlet.Air); // Persistence: Add scrubber.FilterGasLimits
 
             // The outlet may have been too pressurized (or the tile too empty) to actually scrub anything;
             // don't credit wear for gas that never moved.
-            return scrubbed ? transferMoles : 0f;
+            if (!scrubbed)
+                return 0f;
+
+            return MathF.Max(0f, outlet.Air.TotalMoles - outletMolesBefore);
         }
 
         /// <summary>

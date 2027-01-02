@@ -1,13 +1,18 @@
 using Content.Server.Popups;
 using Content.Server.Wear.Components;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Wear;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -22,8 +27,14 @@ public readonly record struct MachineWearFailureEvent(EntityUid Uid);
 /// <summary>
 /// Raised on an entity when it has been successfully repaired, resetting its wear to zero.
 /// </summary>
+/// <param name="WasFailed">
+/// True only when the repair actually cleared an <see cref="WearComponent.IsFailed"/> state, as
+/// opposed to repairing a machine that was merely worn but never failed. Listeners that restore
+/// power/function on repair (e.g. <c>PowerWearSystem</c>) must gate on this so they don't
+/// re-energize something the player deliberately switched off themselves (final review finding I8).
+/// </param>
 [ByRefEvent]
-public readonly record struct MachineWearRepairedEvent(EntityUid Uid);
+public readonly record struct MachineWearRepairedEvent(EntityUid Uid, bool WasFailed);
 
 /// <summary>
 /// Accumulates wear on <see cref="WearComponent"/> entities based on usage, telegraphs rising wear
@@ -37,13 +48,21 @@ public sealed partial class WearSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedStackSystem _stack = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<WearComponent, ExaminedEvent>(OnExamined);
-        SubscribeLocalEvent<WearComponent, InteractUsingEvent>(OnRepairInteract);
+        // Ordered explicitly before WeldableSystem (final review finding I7): both systems subscribe to
+        // InteractUsingEvent, and a welder is the repair tool, so without a declared order the two would
+        // race on which one handles a welder click on a worn-but-weldable entity (e.g. an airlock).
+        // Repair going first matches today's incidental behavior and is the more sensible default: it
+        // means a worn machine gets serviced before it can be welded shut instead of bricked.
+        SubscribeLocalEvent<WearComponent, InteractUsingEvent>(OnRepairInteract, before: new[] { typeof(WeldableSystem) });
         SubscribeLocalEvent<WearComponent, WearRepairDoAfterEvent>(OnRepairDoAfter);
     }
 
@@ -60,6 +79,37 @@ public sealed partial class WearSystem : EntitySystem
         wear.Wear = Math.Clamp(wear.Wear + loadFraction * wear.WearPerLoadPerSecond * frameTime, 0f, 1f);
     }
 
+    /// <summary>
+    /// Adds a flat, fixed amount of wear (e.g. one airlock door cycle), rather than a load/time product.
+    /// Does nothing if the entity has already failed. Exists so callers with a fixed per-event wear
+    /// pulse never need to fake a frameTime via division (which risks NaN if a rate field is ever zero -
+    /// final review finding M11).
+    /// </summary>
+    public void AddWearPulse(EntityUid uid, float amount, WearComponent? wear = null)
+    {
+        if (!Resolve(uid, ref wear, false) || wear.IsFailed)
+            return;
+
+        wear.Wear = Math.Clamp(wear.Wear + amount, 0f, 1f);
+    }
+
+    /// <summary>
+    /// Deals a jolt of shock damage to living crew (not structures, and not the failing machine itself)
+    /// standing near <paramref name="uid"/>. Shared by PowerWearSystem and AirlockWearSystem's
+    /// on-failure consequence (final review finding I9) - identifies crew via
+    /// <see cref="MobStateComponent"/> rather than any damageable entity in range, so the shock never
+    /// damages the machine itself or nearby structures.
+    /// </summary>
+    public void ShockNearbyCrew(EntityUid uid, float range, float damage, ProtoId<DamageTypePrototype> damageType)
+    {
+        var spec = new DamageSpecifier(_proto.Index(damageType), damage);
+        var nearby = _lookup.GetEntitiesInRange<MobStateComponent>(Transform(uid).Coordinates, range);
+        foreach (var victim in nearby)
+        {
+            _damageable.TryChangeDamage(victim.Owner, spec);
+        }
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -69,17 +119,35 @@ public sealed partial class WearSystem : EntitySystem
         {
             // A machine must have shown telegraphing (tier 1+) before it can ever roll for failure —
             // no zero-warning failures.
-            if (!wear.IsFailed && wear.Wear >= wear.TelegraphTier1Threshold && _timing.CurTime >= wear.NextFailureCheck)
+            if (wear.Wear < wear.TelegraphTier1Threshold)
             {
-                var failureChance = Math.Clamp(wear.Wear * wear.FailureChanceAtMaxWear, 0f, 1f);
-                if (_random.Prob(failureChance))
+                // Not telegraphing (includes a fresh repair resetting Wear to 0): clear any pending
+                // check so the next crossing re-arms the delay below instead of rolling immediately
+                // against a stale timestamp (final review finding C3).
+                wear.NextFailureCheck = default;
+            }
+            else if (!wear.IsFailed)
+            {
+                if (wear.NextFailureCheck == default)
                 {
-                    wear.IsFailed = true;
-                    var ev = new MachineWearFailureEvent(uid);
-                    RaiseLocalEvent(uid, ref ev);
+                    // Just crossed the telegraph floor this tick: guarantee one immediate, certain spark
+                    // so the player gets at least one definite warning, and delay the first failure roll
+                    // by a full interval instead of letting it fire same-tick (final review finding C3).
+                    SpawnAttachedTo("EffectSparks", Transform(uid).Coordinates);
+                    wear.NextFailureCheck = _timing.CurTime + wear.FailureCheckInterval;
                 }
+                else if (_timing.CurTime >= wear.NextFailureCheck)
+                {
+                    var failureChance = Math.Clamp(wear.Wear * wear.FailureChanceAtMaxWear, 0f, 1f);
+                    if (_random.Prob(failureChance))
+                    {
+                        wear.IsFailed = true;
+                        var ev = new MachineWearFailureEvent(uid);
+                        RaiseLocalEvent(uid, ref ev);
+                    }
 
-                wear.NextFailureCheck = _timing.CurTime + wear.FailureCheckInterval;
+                    wear.NextFailureCheck = _timing.CurTime + wear.FailureCheckInterval;
+                }
             }
 
             if (wear.Wear >= wear.TelegraphTier2Threshold)
@@ -149,7 +217,9 @@ public sealed partial class WearSystem : EntitySystem
 
         if (!_toolSystem.HasQuality(args.Used, wear.RepairToolQuality))
         {
-            _popup.PopupEntity(Loc.GetString("wear-repair-no-tool"), uid, args.User);
+            // Not a repair attempt at all - don't pop up a "wrong tool" message for every ordinary
+            // interaction (screwdriver, crowbar, ID card, ...) on a machine that merely has nonzero
+            // wear, which is nearly every airlock in play (final review finding I6).
             return;
         }
 
@@ -174,11 +244,13 @@ public sealed partial class WearSystem : EntitySystem
             return;
         }
 
+        var wasFailed = wear.IsFailed;
+
         _stack.TryUse(stack, wear.RepairMaterialAmount);
         wear.Wear = 0f;
         wear.IsFailed = false;
 
-        var ev = new MachineWearRepairedEvent(uid);
+        var ev = new MachineWearRepairedEvent(uid, wasFailed);
         RaiseLocalEvent(uid, ref ev);
 
         args.Handled = true;
