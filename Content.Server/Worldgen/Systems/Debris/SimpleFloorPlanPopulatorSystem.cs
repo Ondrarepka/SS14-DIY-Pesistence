@@ -5,6 +5,7 @@ using Content.Shared.EntityTable;
 using Content.Shared.Gatherable.Components;
 using Content.Shared.Maps;
 using Content.Shared.Mind.Components;
+using Content.Shared.Mining.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
@@ -59,7 +60,10 @@ public sealed class SimpleFloorPlanPopulatorSystem : BaseWorldSystem
                 var spawned = Spawn(proto, coords);
                 if (HasComp<MindContainerComponent>(spawned))
                     _ownedEntity.BeginTrackingEntity(spawned);
-                if (HasComp<GatherableComponent>(spawned))
+                // OreVein-bearing walls (e.g. the Ironrock family) drop ore on destruction instead of via
+                // GatherableComponent's gather interaction - count both, they're the two ways a spawned
+                // entity can hold ore this feature should track.
+                if (HasComp<GatherableComponent>(spawned) || HasComp<OreVeinComponent>(spawned))
                     gatherableCount++;
             }
         }

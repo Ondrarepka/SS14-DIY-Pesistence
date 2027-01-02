@@ -6,6 +6,7 @@ using Content.Server.Worldgen.Components.Debris;
 using Content.Server.Worldgen.Prototypes;
 using Content.Server.Worldgen.Systems;
 using Content.Shared.Gatherable.Components;
+using Content.Shared.Mining.Components;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +28,7 @@ public sealed class DepletionBookkeepingTest : GameTest
     public override PoolSettings PoolSettings => PsDisconnected;
 
     private const string AsteroidConfigId = "DepletionBookkeepingTestConfig";
+    private const string IronrockConfigId = "IronrockDepletionTestConfig";
 
     [TestPrototypes]
     private const string Prototypes = $$"""
@@ -37,6 +39,23 @@ public sealed class DepletionBookkeepingTest : GameTest
             - type: BiomeSelection
               biomes:
                 - AsteroidsStandard
+        - type: spaceBiome
+          id: IronrockOnlyTestBiome
+          priority: 0
+          noiseRanges: {}
+          chunkComponents:
+            - type: DebrisFeaturePlacerController
+              densityNoiseChannel: Density
+            - type: SimpleDebrisSelector
+              debrisTable:
+                - id: IronrockDebrisSmall
+        - type: worldgenConfig
+          id: {{IronrockConfigId}}
+          components:
+            - type: WorldController
+            - type: BiomeSelection
+              biomes:
+                - IronrockOnlyTestBiome
         """;
 
     [SidedDependency(Side.Server)]
@@ -334,6 +353,75 @@ public sealed class DepletionBookkeepingTest : GameTest
             var controller = entMan.GetComponent<WorldControllerComponent>(newMapUid);
             Assert.That(controller.ChunkOreBaseline[coords], Is.EqualTo(5));
             Assert.That(controller.ChunkOreRemaining[coords], Is.EqualTo(3));
+        });
+    }
+
+    /// <summary>
+    ///     Ore walls that drop loot via OreVeinComponent on destruction (e.g. the Ironrock family) carry no
+    ///     GatherableComponent at all - only the "reuse prior points" style Wall/Chromite/Andesite families do.
+    ///     IronrockOnlyTestBiome's debris table spawns nothing else, so any nonzero baseline here proves
+    ///     OreVein-bearing walls are counted, not just GatherableComponent ones.
+    /// </summary>
+    private int CountOreChildren(IEntityManager entMan, EntityLookupSystem lookup, EntityUid grid)
+    {
+        var gatherable = new HashSet<Entity<GatherableComponent>>();
+        lookup.GetGridEntities(grid, gatherable);
+        var oreVein = new HashSet<Entity<OreVeinComponent>>();
+        lookup.GetGridEntities(grid, oreVein);
+
+        var uids = new HashSet<EntityUid>();
+        foreach (var e in gatherable)
+            uids.Add(e.Owner);
+        foreach (var e in oreVein)
+            uids.Add(e.Owner);
+        return uids.Count;
+    }
+
+    [Test]
+    public async Task IronrockDebris_ContributesToOreBaseline()
+    {
+        var server = Pair.Server;
+        var entMan = server.EntMan;
+        var lookup = entMan.System<EntityLookupSystem>();
+        await Pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var config = server.ProtoMan.Index<WorldgenConfigPrototype>(IronrockConfigId);
+            config.Apply(TestMap!.MapUid, _serMan, entMan);
+
+            for (var x = 0; x < 8; x++)
+            {
+                for (var y = 0; y < 8; y++)
+                {
+                    var coords = new Vector2i(x, y);
+                    var chunkUid = LoadChunk(entMan, TestMap!.MapUid, coords);
+                    var debris = GetOwnedDebris(entMan, chunkUid);
+                    if (debris.Count == 0)
+                    {
+                        UnloadChunk(entMan, chunkUid, coords);
+                        continue;
+                    }
+
+                    PopulateDebris(entMan, debris);
+                    var total = 0;
+                    foreach (var grid in debris)
+                        total += CountOreChildren(entMan, lookup, grid);
+
+                    UnloadChunk(entMan, chunkUid, coords);
+
+                    if (total == 0)
+                        continue; // density noise produced no content here - try the next coordinate.
+
+                    var controller = entMan.GetComponent<WorldControllerComponent>(TestMap!.MapUid);
+                    Assert.That(controller.ChunkOreBaseline.GetValueOrDefault(coords), Is.EqualTo(total),
+                        $"Ironrock-only debris at {coords} should record its ore walls (OreVein-bearing, " +
+                        "no GatherableComponent) in the chunk's ore baseline.");
+                    return;
+                }
+            }
+
+            Assert.Fail("No chunk in the scanned 8x8 range produced any Ironrock debris content - check IronrockOnlyTestBiome's density channel.");
         });
     }
 }

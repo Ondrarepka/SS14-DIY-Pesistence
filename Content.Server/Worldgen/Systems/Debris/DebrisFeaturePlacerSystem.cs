@@ -3,6 +3,7 @@ using Content.Server.Worldgen.Components.Debris;
 using Content.Server.Worldgen.Systems;
 using Content.Server.Worldgen.Tools;
 using Content.Shared.Gatherable.Components;
+using Content.Shared.Mining.Components;
 using JetBrains.Annotations;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
@@ -118,13 +119,22 @@ public sealed class DebrisFeaturePlacerSystem : BaseWorldSystem
     }
 
     /// <summary>
-    ///     Counts the gatherable ore entities anchored to the given grid.
+    ///     Counts the ore entities anchored to the given grid - both GatherableComponent ones (gathered with
+    ///     a tool) and OreVeinComponent ones (e.g. the Ironrock family, which drop ore on destruction instead).
     /// </summary>
     private int CountGatherableChildren(EntityUid grid)
     {
-        var set = new HashSet<Entity<GatherableComponent>>();
-        _lookup.GetGridEntities(grid, set);
-        return set.Count;
+        var gatherable = new HashSet<Entity<GatherableComponent>>();
+        _lookup.GetGridEntities(grid, gatherable);
+        var oreVein = new HashSet<Entity<OreVeinComponent>>();
+        _lookup.GetGridEntities(grid, oreVein);
+
+        var uids = new HashSet<EntityUid>();
+        foreach (var e in gatherable)
+            uids.Add(e.Owner);
+        foreach (var e in oreVein)
+            uids.Add(e.Owner);
+        return uids.Count;
     }
 
     /// <summary>
