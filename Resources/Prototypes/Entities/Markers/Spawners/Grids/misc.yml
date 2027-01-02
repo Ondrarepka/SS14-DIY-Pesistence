@@ -1,0 +1,31 @@
+# Misc grid spawner markers that don't fit the shuttle library or station files.
+
+- type: entity
+  parent: MarkerBase
+  id: AsteroidSpawnerMarker
+  name: Grid Spawner
+  suffix: Asteroid
+  categories: [ GridSpawners ]
+  components:
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Objects/Materials/Scrap/generic.rsi
+      state: metal-1
+  - type: GridSpawner
+    gridPath: /Maps/Salvage/asteroid-base.yml
+
+- type: entity
+  parent: MarkerBase
+  id: AsteroidSpawnerMarkerTreesCrystals
+  name: Grid Spawner
+  suffix: Asteroid, Trees & Crystals
+  categories: [ GridSpawners ]
+  components:
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Objects/Materials/Scrap/generic.rsi
+      state: metal-1
+  - type: GridSpawner
+    gridPath: /Maps/Rumors/Salvage/Small/small-a-1-asteroidtreescrystals.yml

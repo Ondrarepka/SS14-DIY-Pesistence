@@ -3,6 +3,7 @@
   id: TradeStationSpawnerMarker
   name: Grid Spawner
   suffix: Trade Station
+  categories: [ GridSpawners ]
   components:
   - type: Sprite
     layers:
@@ -51,6 +52,7 @@
   id: TradeStationScienceSpawnerMarker
   name: Grid Spawner
   suffix: Science Trade Station
+  categories: [ GridSpawners ]
   components:
   - type: Sprite
     layers:
@@ -80,6 +82,7 @@
   id: TradeStationHunterSpawnerMarker
   name: Grid Spawner
   suffix: Hunter Trade Station
+  categories: [ GridSpawners ]
   components:
   - type: Sprite
     layers:
@@ -109,6 +112,7 @@
   id: TradeStationIndustrialSpawnerMarker
   name: Grid Spawner
   suffix: Industrial Trade Station
+  categories: [ GridSpawners ]
   components:
   - type: Sprite
     layers:
@@ -138,6 +142,7 @@
   id: TradeStationServiceSpawnerMarker
   name: Grid Spawner
   suffix: Service Trade Station
+  categories: [ GridSpawners ]
   components:
   - type: Sprite
     layers:
@@ -166,6 +171,7 @@
   id: TradeStationExplorationSpawnerMarker
   name: Grid Spawner
   suffix: Exploration Trade Station
+  categories: [ GridSpawners ]
   components:
   - type: Sprite
     layers:
