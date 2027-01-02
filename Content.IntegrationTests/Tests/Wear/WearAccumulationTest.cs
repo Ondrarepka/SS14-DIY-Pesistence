@@ -27,7 +27,7 @@ public sealed class WearAccumulationTest : GameTest
         WearComponent comp = null!;
         await server.WaitAssertion(() =>
         {
-            uid = entMan.SpawnEntity(null, map.GridCoords);
+            uid = entMan.SpawnAttachedTo(null, map.GridCoords);
             comp = entMan.AddComponent<WearComponent>(uid);
             comp.WearPerLoadPerSecond = 0.1f;
 
@@ -54,7 +54,7 @@ public sealed class WearAccumulationTest : GameTest
 
         await server.WaitAssertion(() =>
         {
-            var uid = entMan.SpawnEntity(null, map.GridCoords);
+            var uid = entMan.SpawnAttachedTo(null, map.GridCoords);
             var comp = entMan.AddComponent<WearComponent>(uid);
             comp.WearPerLoadPerSecond = 0.1f;
 
@@ -78,7 +78,7 @@ public sealed class WearAccumulationTest : GameTest
         WearComponent comp = null!;
         await server.WaitAssertion(() =>
         {
-            uid = entMan.SpawnEntity(null, map.GridCoords);
+            uid = entMan.SpawnAttachedTo(null, map.GridCoords);
             comp = entMan.AddComponent<WearComponent>(uid);
             comp.Wear = 1.0f;
             comp.IsFailed = true;
@@ -109,7 +109,7 @@ public sealed class WearAccumulationTest : GameTest
         WearComponent comp = null!;
         await server.WaitAssertion(() =>
         {
-            uid = entMan.SpawnEntity(null, map.GridCoords);
+            uid = entMan.SpawnAttachedTo(null, map.GridCoords);
             comp = entMan.AddComponent<WearComponent>(uid);
             comp.Wear = 1.0f;
             comp.FailureChanceAtMaxWear = 1.0f;
@@ -123,6 +123,41 @@ public sealed class WearAccumulationTest : GameTest
         {
             Assert.That(listener.FailureCount, Is.EqualTo(1));
             Assert.That(comp.IsFailed, Is.True);
+        });
+    }
+
+    [Test]
+    public async Task LowWear_NeverRollsFailureEvenWithGuaranteedChance()
+    {
+        // Below TelegraphTier1Threshold the machine has shown zero warning signs, so it must never
+        // roll for failure even with a guaranteed-success chance and a due check.
+        var server = Pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var listener = server.System<WearFailureListenerSystem>();
+        listener.FailureCount = 0;
+        var map = await Pair.CreateTestMap();
+
+        EntityUid uid = default;
+        WearComponent comp = null!;
+        await server.WaitAssertion(() =>
+        {
+            uid = entMan.SpawnAttachedTo(null, map.GridCoords);
+            comp = entMan.AddComponent<WearComponent>(uid);
+            comp.Wear = 0.1f;
+            comp.TelegraphTier1Threshold = 0.34f;
+            comp.FailureChanceAtMaxWear = 1.0f;
+            comp.FailureCheckInterval = TimeSpan.Zero;
+            comp.IsFailed = false;
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(listener.FailureCount, Is.EqualTo(0));
+            Assert.That(comp.IsFailed, Is.False);
+            Assert.That(comp.Wear, Is.EqualTo(0.1f));
+            Assert.That(comp.NextFailureCheck, Is.EqualTo(default(TimeSpan)));
         });
     }
 
@@ -141,7 +176,7 @@ public sealed class WearAccumulationTest : GameTest
 
         await server.WaitAssertion(() =>
         {
-            var uid = entMan.SpawnEntity(null, map.GridCoords);
+            var uid = entMan.SpawnAttachedTo(null, map.GridCoords);
             var comp = entMan.AddComponent<WearComponent>(uid);
             comp.Wear = 0.42f;
 

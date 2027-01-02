@@ -16,10 +16,10 @@ public readonly record struct MachineWearFailureEvent(EntityUid Uid);
 /// Accumulates wear on <see cref="WearComponent"/> entities based on usage, telegraphs rising wear
 /// via sparks and examine text, and periodically rolls a chance for the entity to fail outright.
 /// </summary>
-public sealed class WearSystem : EntitySystem
+public sealed partial class WearSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
@@ -48,9 +48,12 @@ public sealed class WearSystem : EntitySystem
         var query = EntityQueryEnumerator<WearComponent>();
         while (query.MoveNext(out var uid, out var wear))
         {
-            if (!wear.IsFailed && _timing.CurTime >= wear.NextFailureCheck)
+            // A machine must have shown telegraphing (tier 1+) before it can ever roll for failure —
+            // no zero-warning failures.
+            if (!wear.IsFailed && wear.Wear >= wear.TelegraphTier1Threshold && _timing.CurTime >= wear.NextFailureCheck)
             {
-                if (_random.Prob(wear.Wear * wear.FailureChanceAtMaxWear))
+                var failureChance = Math.Clamp(wear.Wear * wear.FailureChanceAtMaxWear, 0f, 1f);
+                if (_random.Prob(failureChance))
                 {
                     wear.IsFailed = true;
                     var ev = new MachineWearFailureEvent(uid);
@@ -62,13 +65,15 @@ public sealed class WearSystem : EntitySystem
 
             if (wear.Wear >= wear.TelegraphTier2Threshold)
             {
-                if (_random.Prob(wear.SparkChancePerSecondTier2 * frameTime))
-                    Spawn("EffectSparks", Transform(uid).Coordinates);
+                var sparkChance = Math.Clamp(wear.SparkChancePerSecondTier2 * frameTime, 0f, 1f);
+                if (_random.Prob(sparkChance))
+                    SpawnAttachedTo("EffectSparks", Transform(uid).Coordinates);
             }
             else if (wear.Wear >= wear.TelegraphTier1Threshold)
             {
-                if (_random.Prob(wear.SparkChancePerSecondTier1 * frameTime))
-                    Spawn("EffectSparks", Transform(uid).Coordinates);
+                var sparkChance = Math.Clamp(wear.SparkChancePerSecondTier1 * frameTime, 0f, 1f);
+                if (_random.Prob(sparkChance))
+                    SpawnAttachedTo("EffectSparks", Transform(uid).Coordinates);
             }
         }
     }
