@@ -3,6 +3,7 @@
   abstract: true
   id: CoreSubstation
   components:
+  - type: Wear
   # Core power behavior
   - type: Battery
     # Very important:

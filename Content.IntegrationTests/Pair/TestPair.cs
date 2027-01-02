@@ -124,6 +124,7 @@ public sealed partial class TestPair : RobustIntegrationTest.TestPair
             entSysMan.LoadExtraSystemType<TestDestructibleListenerSystem>();
             entSysMan.LoadExtraSystemType<WearFailureListenerSystem>();
             entSysMan.LoadExtraSystemType<WearRepairListenerSystem>();
+            entSysMan.LoadExtraSystemType<DamageDeltaListenerSystem>();
         };
         return opts;
     }
