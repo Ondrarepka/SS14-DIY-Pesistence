@@ -18,7 +18,7 @@
 - A machine must show telegraphing (spark effects + examine text) before it can fail — never a zero-warning failure.
 - Failure is probabilistic and scales with wear — never a deterministic "100% wear = guaranteed failure" bar.
 - Repair is available at any wear level (not gated on telegraphing having started) and a successful repair fully resets wear to zero.
-- Repair costs a tool (quality `Welding`), a DoAfter, and consumes an existing material stack (`Steel`, amount pinned per task — see Task 2) — never free.
+- Repair costs a tool (quality `Welding`), a DoAfter, and consumes an existing material stack (`Steel`, amount pinned per task — see Task 1's `WearComponent.RepairMaterialAmount`) — never free.
 - On failure the machine goes non-functional until repaired — never "bad thing happens once, keeps running."
 - Scope is exactly: SMES, substations, APCs (power); gas vent pumps, gas vent scrubbers (atmos); airlocks. No other machine type, no other department.
 - Deliberately inducing failure by overloading a machine is accepted emergent gameplay — no abuse mitigation in this plan.
@@ -258,9 +258,9 @@ git commit -m "feat: add tool+DoAfter+material repair interaction to WearSystem"
 
 **Files:**
 - Create: `Content.Server/Power/EntitySystems/PowerWearSystem.cs`
-- Modify: `Resources/Prototypes/Entities/Structures/Power/smes.yml` (add `WearComponent` to the base SMES prototype)
-- Modify: `Resources/Prototypes/Entities/Structures/Power/substation.yml` (add `WearComponent` to the base substation prototype)
-- Modify: `Resources/Prototypes/Entities/Structures/Power/apc.yml` (add `WearComponent` to the base APC prototype)
+- Modify: `Resources/Prototypes/Entities/Structures/Power/smes.yml` (add `WearComponent` to the `BaseSMES` prototype)
+- Modify: `Resources/Prototypes/Entities/Structures/Power/substation.yml` (add `WearComponent` to the `CoreSubstation` prototype — the abstract root both `BaseSubstation` and `BaseSubstationWall` inherit from, so both regular and wall-mount substations get it)
+- Modify: `Resources/Prototypes/Entities/Structures/Power/apc.yml` (add `WearComponent` to the `BaseAPC` prototype)
 - Test: `Content.IntegrationTests/Tests/Wear/PowerWearTest.cs`
 
 **Interfaces:**
@@ -348,7 +348,7 @@ public override void Update(float frameTime)
 
 - [ ] **Step 5: Add `WearComponent` to the three base prototypes**
 
-Add `- type: Wear` to the `components:` list of the base `Smes`, `Substation`, and `Apc` entity prototypes in their respective files (defaults from Task 1 apply; no per-prototype overrides needed for a first pass).
+Add `- type: Wear` to the `components:` list of `BaseSMES` (`smes.yml`), `CoreSubstation` (`substation.yml`), and `BaseAPC` (`apc.yml`) (defaults from Task 1 apply; no per-prototype overrides needed for a first pass).
 
 - [ ] **Step 6: Run test to verify it passes**
 
