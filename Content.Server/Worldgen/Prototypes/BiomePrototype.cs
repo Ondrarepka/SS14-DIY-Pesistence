@@ -51,6 +51,24 @@ public sealed partial class BiomePrototype : IPrototype, IInheritingPrototype
     public int Priority { get; private set; }
 
     /// <summary>
+    ///     The point maxRadius/minRadius are measured from, in world units.
+    /// </summary>
+    [DataField("originOffset")]
+    public Vector2 OriginOffset = Vector2.Zero;
+
+    /// <summary>
+    ///     If set, this biome is only valid within this many world units of originOffset.
+    /// </summary>
+    [DataField("maxRadius")]
+    public float? MaxRadius;
+
+    /// <summary>
+    ///     If set, this biome is only valid beyond this many world units of originOffset.
+    /// </summary>
+    [DataField("minRadius")]
+    public float? MinRadius;
+
+    /// <summary>
     ///     The components that get added to the target map.
     /// </summary>
     [DataField("chunkComponents")]

@@ -1,9 +1,11 @@
+using Content.Server.Worldgen;
 using Content.Server.Worldgen.Components;
 using Content.Server.Worldgen.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Serilog;
 using System.Linq;
+using System.Numerics;
 
 namespace Content.Server.Worldgen.Systems.Biomes;
 
@@ -100,6 +102,15 @@ public sealed class BiomeSelectionSystem : BaseWorldSystem
             }
 
             if (!anyValid)
+                return false;
+        }
+
+        if (biome.MaxRadius.HasValue || biome.MinRadius.HasValue)
+        {
+            var dist = (WorldGen.ChunkToWorldCoordsCentered(coords) - biome.OriginOffset).Length();
+            if (biome.MaxRadius.HasValue && dist > biome.MaxRadius.Value)
+                return false;
+            if (biome.MinRadius.HasValue && dist < biome.MinRadius.Value)
                 return false;
         }
 
