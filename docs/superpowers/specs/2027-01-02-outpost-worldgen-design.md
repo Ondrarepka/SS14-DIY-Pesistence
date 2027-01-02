@@ -281,3 +281,57 @@ normal player-constructible machines (`SalvageMagnet`,
    around) when a player mines or salvages them. If some debris survives
    harvesting as a different entity, it would get wrongly counted as
    "remaining" and under-deplete the chunk.
+
+## Post-implementation corrections
+
+Built as `worldgen-depletion`, reviewed, then fixed on
+`worldgen-followup-fixes` (both merged into `staging-stable`, deployed
+2027-01-02). Everything above is the design-time analysis, kept as
+written; this section corrects the parts later found wrong during
+implementation and review, so a future reader doesn't take the
+original claims at face value.
+
+- **Item 4 was wrong.** "No existing admin command adds arbitrary
+  components to an entity" — `WorldgenConfigSystem` already registered
+  `applyworldgenconfig <mapId> <worldgenConfigId>`, doing exactly this,
+  before this feature existed. The plan built a redundant
+  `attachworldgen` command as a result; final review caught the
+  duplication, and it was deleted in favor of the existing command.
+- **The "simple, accurate proxy" claim (just above Approaches) was
+  incomplete.** Not every ore-bearing wall carries `GatherableComponent`
+  — the `IronRock*` family (used at real probability in
+  `AsteroidsStandard`'s own debris table) drops ore via
+  `OreVeinComponent` on destruction instead, with no `GatherableComponent`
+  at all. Those chunks' ore was invisible to depletion tracking until
+  fixed: both the baseline and remaining counts now check for either
+  component.
+- **Item 6's formula was backwards as literally stated.** `density` in
+  `DebrisFeaturePlacerSystem` is the Poisson sampler's *minimum spacing*
+  between points, not a point count — scaling it down (by either
+  `remaining/baseline` or `1-(remaining/baseline)`) packs points *closer
+  together*, the opposite of thinning them out. The actual fix leaves
+  spacing untouched and instead rejects already-generated points
+  probabilistically, with `remaining/baseline` as the *keep* chance (not
+  `1 -` that) per point.
+- **Item 7's instinct was right, but the actual cause was different.**
+  Debris entities mined via `GatherableComponent` are deleted cleanly, as
+  assumed — no husk problem there. The real issue was
+  `ConstructionSystem.OnConstructionMapInit` stripping a debris grid's
+  ownership marker the moment any construction-capable entity (e.g.
+  `WallSolid`, which scrap wrecks place on every Plating tile) map-inits
+  onto it — meant to stop worldgen garbage-collecting a grid a player
+  built on, but firing just as readily for a wreck's own baked-in
+  scenery. That permanently blocked the chunk from ever spawning new
+  debris again. Fixed without touching `ConstructionSystem`: the wreck's
+  own population step now restores ownership if this happens as a side
+  effect of spawning its own content.
+- **Item 5 was confirmed, not just read.** A test now drives the real
+  `WorldLoaderComponent`-detection and `chunk_unload_delay` timer path
+  end-to-end (not a directly-raised event) and passed without needing
+  any code change.
+- **One deliberate non-fix:** depletion's cumulative counters mean a
+  heavily-mined chunk left alone slowly drifts back toward full density
+  over repeated untouched revisits. Raised during review as a possible
+  concern; the owner's call was that this is the intended feel
+  (depletion reflects recent activity, not a timer or a permanent
+  state), so it was left as designed rather than "fixed."

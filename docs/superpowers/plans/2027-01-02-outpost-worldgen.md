@@ -2,6 +2,18 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Post-implementation note:** kept as written below for the historical
+> record, but two tasks turned out wrong and were corrected on top, not
+> here. Task 3's `attachworldgen` command duplicated the engine's
+> existing `applyworldgenconfig` and was deleted in favor of it. Task
+> 5's `density *= remaining / (float)baseline` step was backwards —
+> `density` is a minimum *spacing*, so scaling it down packs points
+> closer together instead of thinning them — fixed by leaving spacing
+> alone and rejecting generated points probabilistically instead. See
+> the spec's "Post-implementation corrections" section and the
+> `worldgen-followup-fixes` branch (merged into `staging-stable`) for
+> the full detail.
+
 **Goal:** Turn on the engine's existing Worldgen system for the Outpost map so open space around the station generates automatically as players fly into it, keep a ~1km safe zone around the station free of debris, and make mined-out areas visibly sparser on return instead of silently refreshing to full — all without changing the existing resource profile of debris far from players.
 
 **Architecture:** Reuses the engine's Worldgen chunk-streaming system almost entirely as-is. Three small additions: (1) a generic radius-gating field on `BiomePrototype`, checked in `BiomeSelectionSystem`, so a biome can be restricted to within/outside a distance of a point — used to carve out the safe zone; (2) a generic admin command that calls the existing (currently unused) `WorldgenConfigPrototype.Apply()` to attach Worldgen components to a live map — no new per-map bootstrapping code; (3) a per-chunk ore-depletion counter on `WorldControllerComponent` (survives restarts — it's on the map entity itself, not the null-space chunk bookkeeping entities), fed by counting `GatherableComponent` children of debris grids in `DebrisFeaturePlacerSystem`, which scales spawn density down on revisits.
