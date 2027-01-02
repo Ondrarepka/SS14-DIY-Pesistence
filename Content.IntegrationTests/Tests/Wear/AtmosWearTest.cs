@@ -234,4 +234,26 @@ public sealed class AtmosWearTest : AtmosTest
             Assert.That(fixture.Outlet.Air.TotalMoles, Is.GreaterThan(outletMolesBefore));
         });
     }
+
+    [Test]
+    public async Task OverPressurizedOutlet_ScrubberDoesNotAccumulateWear()
+    {
+        // The public Scrub(...) core refuses to move any gas once the destination (outlet) pipe is at
+        // or above 50 atmospheres - the wrapper must not credit wear for a scrub that didn't happen.
+        var fixture = await SpawnScrubber(new Vector2i(1, 0), environmentMoles: 1000f);
+
+        await Server.WaitAssertion(() =>
+        {
+            var pressurizedMoles = 60f * Atmospherics.OneAtmosphere * fixture.Outlet.Air.Volume / (Atmospherics.R * Atmospherics.T20C);
+            fixture.Outlet.Air.AdjustMoles(Gas.Nitrogen, pressurizedMoles);
+            Assert.That(fixture.Outlet.Air.Pressure, Is.GreaterThanOrEqualTo(50f * Atmospherics.OneAtmosphere));
+
+            var outletMolesBefore = fixture.Outlet.Air.TotalMoles;
+
+            RunAtmosTick();
+
+            Assert.That(fixture.Outlet.Air.TotalMoles, Is.EqualTo(outletMolesBefore));
+            Assert.That(fixture.Wear.Wear, Is.EqualTo(0f));
+        });
+    }
 }

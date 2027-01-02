@@ -125,9 +125,11 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             var ratio = MathF.Min(1f, timeDelta * scrubber.TransferRate * _atmosphereSystem.PumpSpeedup() / tile.Volume);
             var transferMoles = tile.TotalMoles * ratio;
 
-            Scrub(timeDelta, scrubber.TransferRate * _atmosphereSystem.PumpSpeedup(), scrubber.PumpDirection, scrubber.FilterGases, scrubber.FilterGasLimits, tile, outlet.Air); // Persistence: Add scrubber.FilterGasLimits
+            var scrubbed = Scrub(timeDelta, scrubber.TransferRate * _atmosphereSystem.PumpSpeedup(), scrubber.PumpDirection, scrubber.FilterGases, scrubber.FilterGasLimits, tile, outlet.Air); // Persistence: Add scrubber.FilterGasLimits
 
-            return transferMoles;
+            // The outlet may have been too pressurized (or the tile too empty) to actually scrub anything;
+            // don't credit wear for gas that never moved.
+            return scrubbed ? transferMoles : 0f;
         }
 
         /// <summary>
