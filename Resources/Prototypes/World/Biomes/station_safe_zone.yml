@@ -1,0 +1,7 @@
+- type: spaceBiome
+  id: StationSafeZone
+  priority: 100 # higher than AsteroidsStandard's 0 - wins inside the radius.
+  noiseRanges: {} # required field; nothing to constrain here, radius does the gating.
+  originOffset: -48.571354,-855.15106 # the live station's actual world position.
+  maxRadius: 1024 # ~1km.
+  # no chunkComponents - nothing spawns here.

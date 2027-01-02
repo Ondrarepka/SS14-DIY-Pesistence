@@ -1,0 +1,10 @@
+- type: worldgenConfig
+  id: Outpost
+  components:
+    - type: WorldController
+    - type: BiomeSelection
+      biomes:
+        - StationSafeZone
+        - AsteroidsStandard
+        - AsteroidsFallback
+        - Failsafe
