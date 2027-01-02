@@ -6,6 +6,8 @@ using Content.Server.DeviceNetwork.Systems;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
 using Content.Server.Power.EntitySystems;
+using Content.Server.Wear.Components;
+using Content.Server.Wear.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -46,11 +48,16 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
         [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
         [Dependency] private IGameTiming _timing = default!;
         [Dependency] private PowerReceiverSystem _powerReceiverSystem = default!;
+        [Dependency] private WearSystem _wear = default!;
+
+        private const float MaxWearLoadMoles = 50f;
+
         public override void Initialize()
         {
             base.Initialize();
 
             SubscribeLocalEvent<GasVentPumpComponent, AtmosDeviceUpdateEvent>(OnGasVentPumpUpdated);
+            SubscribeLocalEvent<GasVentPumpComponent, MachineWearFailureEvent>(OnWearFailure);
             SubscribeLocalEvent<GasVentPumpComponent, AtmosDeviceDisabledEvent>(OnGasVentPumpLeaveAtmosphere);
             SubscribeLocalEvent<GasVentPumpComponent, AtmosDeviceEnabledEvent>(OnGasVentPumpEnterAtmosphere);
             SubscribeLocalEvent<GasVentPumpComponent, AtmosAlarmEvent>(OnAtmosAlarm);
@@ -67,6 +74,9 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
 
         private void OnGasVentPumpUpdated(EntityUid uid, GasVentPumpComponent vent, ref AtmosDeviceUpdateEvent args)
         {
+            if (TryComp<WearComponent>(uid, out var wear) && wear.IsFailed)
+                return;
+
             //Bingo waz here
             if (_weldable.IsWelded(uid))
                 return;
@@ -154,6 +164,7 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
+                _wear.AddWear(uid, Math.Clamp(transferMoles / MaxWearLoadMoles, 0f, 1f), timeDelta, wear);
                 _atmosphereSystem.Merge(environment, pipe.Air.Remove(transferMoles));
             }
             else if (vent.PumpDirection == VentPumpDirection.Siphoning && environment.Pressure > 0)
@@ -184,8 +195,31 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
+                _wear.AddWear(uid, Math.Clamp(transferMoles / MaxWearLoadMoles, 0f, 1f), timeDelta, wear);
                 _atmosphereSystem.Merge(pipe.Air, environment.Remove(transferMoles));
             }
+        }
+
+        /// <summary>
+        /// On a wear failure, blows a quarter of the connected pipe's gas straight into the environment
+        /// as a one-off burst, distinct from the vent's normal regulated transfer.
+        /// </summary>
+        private void OnWearFailure(Entity<GasVentPumpComponent> ent, ref MachineWearFailureEvent args)
+        {
+            var nodeName = ent.Comp.PumpDirection switch
+            {
+                VentPumpDirection.Releasing => ent.Comp.Inlet,
+                VentPumpDirection.Siphoning => ent.Comp.Outlet,
+                _ => throw new ArgumentOutOfRangeException()
+            };
+
+            if (!_nodeContainer.TryGetNode(ent.Owner, nodeName, out PipeNode? pipe))
+                return;
+
+            if (_atmosphereSystem.GetContainingMixture(ent.Owner, true, true) is not { } environment)
+                return;
+
+            _atmosphereSystem.Merge(environment, pipe.Air.Remove(pipe.Air.TotalMoles * 0.25f));
         }
 
         private void OnGasVentPumpLeaveAtmosphere(EntityUid uid, GasVentPumpComponent component, ref AtmosDeviceDisabledEvent args)

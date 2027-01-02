@@ -1,0 +1,142 @@
+using Content.IntegrationTests.Tests.Atmos;
+using Content.Server.Atmos.Piping.EntitySystems;
+using Content.Server.Atmos.Piping.Unary.Components;
+using Content.Server.Atmos.Piping.Unary.EntitySystems;
+using Content.Server.NodeContainer.EntitySystems;
+using Content.Server.NodeContainer.Nodes;
+using Content.Server.Power.Components;
+using Content.Server.Wear.Components;
+using Content.Server.Wear.Systems;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
+using Robust.Shared.Utility;
+
+namespace Content.IntegrationTests.Tests.Wear;
+
+/// <summary>
+/// Exercises <see cref="GasVentPumpSystem"/>'s integration with the wear system: throughput feeds
+/// wear, a failed vent stops moving gas until repaired, and failure releases a burst of pipe gas.
+/// </summary>
+[TestFixture]
+[TestOf(typeof(GasVentPumpSystem))]
+public sealed class AtmosWearTest : AtmosTest
+{
+    protected override ResPath? TestMapPath => new("Maps/Test/Atmospherics/DeltaPressure/deltapressuretest.yml");
+
+    private readonly record struct VentFixture(
+        EntityUid Uid,
+        GasVentPumpComponent Vent,
+        WearComponent Wear,
+        PipeNode Pipe,
+        GasMixture Environment);
+
+    /// <summary>
+    /// Spawns a real "GasVentPump" at the given tile, fills its pipe with <paramref name="pipeMoles"/>
+    /// moles of gas, and vacuums the tile it sits on so there's always a pressure delta to push gas
+    /// through (bypassing the under-pressure lockout's leak-only throttling).
+    /// </summary>
+    private async Task<VentFixture> SpawnVent(Vector2i pos, float pipeMoles)
+    {
+        EntityUid uid = default;
+        GasVentPumpComponent vent = null!;
+        WearComponent wear = null!;
+        PipeNode pipe = null!;
+        GasMixture environment = null!;
+
+        await Server.WaitAssertion(() =>
+        {
+            var coords = new EntityCoordinates(MapData.Grid.Owner, pos.X, pos.Y);
+            uid = SSpawnAtPosition("GasVentPump", coords);
+
+            // No power network wired up here; force it powered so we're testing atmos/wear, not power.
+            SComp<ApcPowerReceiverComponent>(uid).Powered = true;
+
+            // Form the single-node pipe network and (re)join the atmos device loop synchronously,
+            // rather than waiting on real ticks for the queued node-group reflood to process.
+            Server.System<NodeGroupSystem>().ForceUpdate();
+            Server.System<AtmosDeviceSystem>().RejoinAtmosphere(SEntity<AtmosDeviceComponent>(uid));
+
+            vent = SComp<GasVentPumpComponent>(uid);
+            vent.PressureLockoutOverride = true;
+            wear = SComp<WearComponent>(uid);
+
+            Assert.That(Server.System<NodeContainerSystem>().TryGetNode(uid, vent.Inlet, out PipeNode? p), Is.True);
+            pipe = p!;
+            pipe.Air.Clear();
+            pipe.Air.Temperature = Atmospherics.T20C;
+            if (pipeMoles > 0f)
+                pipe.Air.AdjustMoles(Gas.Nitrogen, pipeMoles);
+
+            environment = SAtmos.GetTileMixture(MapData.Grid.Owner, MapData.MapUid, pos, true)!;
+            environment.Clear();
+        });
+
+        return new VentFixture(uid, vent, wear, pipe, environment);
+    }
+
+    private void RunAtmosTick()
+    {
+        SAtmos.RunProcessingFull(ProcessEnt, MapData.Grid.Owner, SAtmos.AtmosTickRate);
+    }
+
+    [Test]
+    public async Task HighThroughputVent_WearsFasterThanLowThroughputOne()
+    {
+        var high = await SpawnVent(new Vector2i(1, 0), pipeMoles: 1000f);
+        var low = await SpawnVent(new Vector2i(4, 0), pipeMoles: 0f);
+
+        await Server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < 5; i++)
+                RunAtmosTick();
+
+            Assert.That(high.Wear.Wear, Is.GreaterThan(low.Wear.Wear));
+            Assert.That(low.Wear.Wear, Is.EqualTo(0f));
+        });
+    }
+
+    [Test]
+    public async Task FailedVent_StopsTransferringGasUntilRepaired()
+    {
+        var fixture = await SpawnVent(new Vector2i(1, 0), pipeMoles: 1000f);
+
+        await Server.WaitAssertion(() =>
+        {
+            fixture.Wear.IsFailed = true;
+
+            var pipeMolesBefore = fixture.Pipe.Air.TotalMoles;
+            var environmentMolesBefore = fixture.Environment.TotalMoles;
+
+            RunAtmosTick();
+
+            Assert.That(fixture.Pipe.Air.TotalMoles, Is.EqualTo(pipeMolesBefore));
+            Assert.That(fixture.Environment.TotalMoles, Is.EqualTo(environmentMolesBefore));
+
+            // Simulate a completed repair (WearSystem clears IsFailed before raising the repaired event).
+            fixture.Wear.IsFailed = false;
+
+            RunAtmosTick();
+
+            Assert.That(fixture.Pipe.Air.TotalMoles, Is.LessThan(pipeMolesBefore));
+        });
+    }
+
+    [Test]
+    public async Task OnFailure_VentReleasesGasBurstIntoEnvironment()
+    {
+        var fixture = await SpawnVent(new Vector2i(1, 0), pipeMoles: 1000f);
+
+        await Server.WaitAssertion(() =>
+        {
+            var environmentMolesBefore = fixture.Environment.TotalMoles;
+
+            var failure = new MachineWearFailureEvent(fixture.Uid);
+            SEntMan.EventBus.RaiseLocalEvent(fixture.Uid, ref failure);
+
+            Assert.That(fixture.Environment.TotalMoles, Is.GreaterThan(environmentMolesBefore));
+        });
+    }
+}

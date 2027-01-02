@@ -5,6 +5,8 @@ using Content.Server.DeviceNetwork.Systems;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
 using Content.Server.Power.EntitySystems;
+using Content.Server.Wear.Components;
+using Content.Server.Wear.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -37,12 +39,16 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
         [Dependency] private SharedAppearanceSystem _appearance = default!;
         [Dependency] private WeldableSystem _weldable = default!;
         [Dependency] private PowerReceiverSystem _powerReceiverSystem = default!;
+        [Dependency] private WearSystem _wear = default!;
+
+        private const float MaxWearLoadMoles = 50f;
 
         public override void Initialize()
         {
             base.Initialize();
 
             SubscribeLocalEvent<GasVentScrubberComponent, AtmosDeviceUpdateEvent>(OnVentScrubberUpdated);
+            SubscribeLocalEvent<GasVentScrubberComponent, MachineWearFailureEvent>(OnWearFailure);
             SubscribeLocalEvent<GasVentScrubberComponent, AtmosDeviceEnabledEvent>(OnVentScrubberEnterAtmosphere);
             SubscribeLocalEvent<GasVentScrubberComponent, AtmosDeviceDisabledEvent>(OnVentScrubberLeaveAtmosphere);
             SubscribeLocalEvent<GasVentScrubberComponent, AtmosAlarmEvent>(OnAtmosAlarm);
@@ -53,6 +59,9 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
 
         private void OnVentScrubberUpdated(EntityUid uid, GasVentScrubberComponent scrubber, ref AtmosDeviceUpdateEvent args)
         {
+            if (TryComp<WearComponent>(uid, out var wear) && wear.IsFailed)
+                return;
+
             if (_weldable.IsWelded(uid))
                 return;
 
@@ -70,7 +79,8 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             var position = _transformSystem.GetGridTilePositionOrDefault(uid);
             var environment = _atmosphereSystem.GetTileMixture(grid, args.Map, position, true);
 
-            Scrub(timeDelta, scrubber, environment, outlet);
+            var transferMoles = Scrub(timeDelta, scrubber, environment, outlet);
+            _wear.AddWear(uid, Math.Clamp(transferMoles / MaxWearLoadMoles, 0f, 1f), timeDelta, wear);
 
             if (!scrubber.WideNet)
                 return;
@@ -83,15 +93,41 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             }
         }
 
+        /// <summary>
+        /// On a wear failure, blows a quarter of the connected outlet pipe's gas straight into the
+        /// environment as a one-off burst, distinct from the scrubber's normal regulated transfer.
+        /// </summary>
+        private void OnWearFailure(Entity<GasVentScrubberComponent> ent, ref MachineWearFailureEvent args)
+        {
+            if (!_nodeContainer.TryGetNode(ent.Owner, ent.Comp.OutletName, out PipeNode? outlet))
+                return;
+
+            if (_atmosphereSystem.GetContainingMixture(ent.Owner, true, true) is not { } environment)
+                return;
+
+            _atmosphereSystem.Merge(environment, outlet.Air.Remove(outlet.Air.TotalMoles * 0.25f));
+        }
+
         private void OnVentScrubberLeaveAtmosphere(EntityUid uid, GasVentScrubberComponent component,
             AtmosDeviceDisabledEvent args) => UpdateState(uid, component);
 
         private void OnVentScrubberEnterAtmosphere(EntityUid uid, GasVentScrubberComponent component,
             AtmosDeviceEnabledEvent args) => UpdateState(uid, component);
 
-        private void Scrub(float timeDelta, GasVentScrubberComponent scrubber, GasMixture? tile, PipeNode outlet)
+        /// <summary>
+        /// Scrubs a tile and returns how many moles were actually drawn from it, for wear purposes.
+        /// </summary>
+        private float Scrub(float timeDelta, GasVentScrubberComponent scrubber, GasMixture? tile, PipeNode outlet)
         {
+            if (tile == null)
+                return 0f;
+
+            var ratio = MathF.Min(1f, timeDelta * scrubber.TransferRate * _atmosphereSystem.PumpSpeedup() / tile.Volume);
+            var transferMoles = tile.TotalMoles * ratio;
+
             Scrub(timeDelta, scrubber.TransferRate * _atmosphereSystem.PumpSpeedup(), scrubber.PumpDirection, scrubber.FilterGases, scrubber.FilterGasLimits, tile, outlet.Air); // Persistence: Add scrubber.FilterGasLimits
+
+            return transferMoles;
         }
 
         /// <summary>

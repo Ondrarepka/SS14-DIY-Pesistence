@@ -60,6 +60,7 @@
             Welded: { state: vent_welded }
             Lockout: { state: vent_lockout }
     - type: GasVentPump
+    - type: Wear
     - type: Construction
       graph: GasUnary
       node: ventpump
@@ -151,6 +152,7 @@
             Welded: { state: scrub_welded }
     - type: AtmosDevice
     - type: GasVentScrubber
+    - type: Wear
     - type: Construction
       graph: GasUnary
       node: ventscrubber
