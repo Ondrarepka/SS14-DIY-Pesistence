@@ -1,15 +1,18 @@
 #nullable enable
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Server.Worldgen;
 using Content.Server.Worldgen.Components;
 using Content.Server.Worldgen.Components.Debris;
 using Content.Server.Worldgen.Prototypes;
 using Content.Server.Worldgen.Systems;
+using Content.Shared.CCVar;
 using Content.Shared.Gatherable.Components;
 using Content.Shared.Mining.Components;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -78,6 +81,9 @@ public sealed class DepletionBookkeepingTest : GameTest
 
     [SidedDependency(Side.Server)]
     private ISerializationManager _serMan = null!;
+
+    [SidedDependency(Side.Server)]
+    private IConfigurationManager _cfg = null!;
 
     private EntityUid LoadChunk(IEntityManager entMan, EntityUid mapUid, Vector2i coords)
     {
@@ -488,6 +494,68 @@ public sealed class DepletionBookkeepingTest : GameTest
             }
 
             Assert.Fail("No chunk in the scanned 8x8 range produced any scrap debris - check ScrapOnlyTestBiome's density channel.");
+        });
+    }
+
+    /// <summary>
+    ///     Every other test in this file raises WorldChunkLoadedEvent/WorldChunkUnloadedEvent directly,
+    ///     bypassing WorldControllerSystem's real tick-driven loader-detection and unload-delay timer
+    ///     entirely. This one drives that real path instead: a WorldLoaderComponent loads the chunk, removing
+    ///     it lets the configured worldgen.chunk_unload_delay elapse in real simulated ticks, and
+    ///     UpdateLoadedChunks (called from WorldControllerSystem.Update every tick) should unload it on its
+    ///     own, recording depletion bookkeeping exactly as the directly-raised-event tests already prove it
+    ///     does when invoked manually.
+    /// </summary>
+    [Test]
+    public async Task RealLoaderTimer_UnloadsChunkAfterConfiguredDelay()
+    {
+        var server = Pair.Server;
+        var entMan = server.EntMan;
+        await Pair.CreateTestMap();
+
+        var coords = new Vector2i(0, 0);
+        EntityUid chunkUid = default;
+        EntityUid loaderUid = default;
+        var previousDelay = _cfg.GetCVar(CCVars.WorldChunkUnloadDelay);
+
+        await server.WaitAssertion(() =>
+        {
+            _cfg.SetCVar(CCVars.WorldChunkUnloadDelay, 1); // 1 simulated second, for a fast test.
+
+            var config = server.ProtoMan.Index<WorldgenConfigPrototype>(AsteroidConfigId);
+            config.Apply(TestMap!.MapUid, _serMan, entMan);
+
+            var worldPos = WorldGen.ChunkToWorldCoordsCentered(coords);
+            loaderUid = entMan.Spawn(null, new MapCoordinates(worldPos, TestMap!.MapId));
+            entMan.EnsureComponent<WorldLoaderComponent>(loaderUid);
+        });
+
+        // CheckChunksToLoad only runs once every 60 ticks (WorldControllerSystem.ChunkLoaderTickDelay) -
+        // wait a full cycle plus margin so it's guaranteed to notice the loader and load the chunk.
+        await server.WaitRunTicks(130);
+
+        await server.WaitAssertion(() =>
+        {
+            var controller = entMan.System<WorldControllerSystem>();
+            chunkUid = controller.GetOrCreateChunk(coords, TestMap!.MapUid)!.Value;
+            Assert.That(entMan.HasComponent<LoadedChunkComponent>(chunkUid), Is.True,
+                "the chunk should have loaded via the real WorldLoaderComponent-detection path.");
+
+            entMan.DeleteEntity(loaderUid); // nothing loading it anymore - eligible to unload once the delay passes.
+        });
+
+        // 1 configured second at the default 30 TPS is 30 ticks; wait well past that for margin.
+        await server.WaitRunTicks(90);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<LoadedChunkComponent>(chunkUid), Is.False,
+                "the real chunk_unload_delay timer in WorldControllerSystem.UpdateLoadedChunks should have " +
+                "unloaded the chunk on its own, not just when a test raises the unload event directly - the " +
+                "other tests in this file already prove OnChunkUnloaded's bookkeeping is correct once that " +
+                "real event fires.");
+
+            _cfg.SetCVar(CCVars.WorldChunkUnloadDelay, previousDelay);
         });
     }
 }
